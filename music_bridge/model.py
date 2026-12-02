@@ -12,7 +12,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional
 
-SCHEMA = "music-bridge/0.1"
+SCHEMA = "music-bridge/0.2"
 LEVELS = ("measured", "inferred", "guessed")
 
 
@@ -27,7 +27,7 @@ class Claim:
     value: Any
     level: str
     method: str
-    confidence: float = 1.0
+    confidence: float  # required: an unstated confidence is a decorative one
 
     def __post_init__(self) -> None:
         if self.level not in LEVELS:
@@ -61,27 +61,32 @@ def _encode(obj: Any) -> Any:
 class Document:
     """The whole music-bridge document.
 
-    Four physical layers:
+    Layers:
       work           — what this recording is (identity, source, duration)
-      signal         — measured per-frame numbers (re-runnable)
+      summary        — coarse timeline an agent can actually read (measured,
+                       aggregated from the signal layer)
+      signal         — measured per-frame numbers (re-runnable); large, so
+                       it is only emitted on request (full=True)
       structure      — musical structure inferred from the signal
       interpretation — free text, quarantined from the facts above
     """
 
     work: Dict[str, Any] = field(default_factory=dict)
+    summary: Dict[str, Any] = field(default_factory=dict)
     signal: Dict[str, Any] = field(default_factory=dict)
     structure: Dict[str, Any] = field(default_factory=dict)
     interpretation: Dict[str, Any] = field(default_factory=dict)
-    generator: Dict[str, Any] = field(
-        default_factory=lambda: {"tool": "music_bridge", "version": "0.1.0"}
-    )
+    generator: Dict[str, Any] = field(default_factory=dict)
 
-    def to_dict(self) -> Dict[str, Any]:
-        return {
+    def to_dict(self, full: bool = False) -> Dict[str, Any]:
+        out = {
             "schema": SCHEMA,
             "generator": _encode(self.generator),
             "work": _encode(self.work),
-            "signal": _encode(self.signal),
+            "summary": _encode(self.summary),
             "structure": _encode(self.structure),
             "interpretation": _encode(self.interpretation),
         }
+        if full:
+            out["signal"] = _encode(self.signal)
+        return out

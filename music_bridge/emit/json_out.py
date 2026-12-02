@@ -33,10 +33,11 @@ def _encode(obj: Any, level: int = 0) -> str:
     return json.dumps(obj, ensure_ascii=False)
 
 
-def document_to_json(doc: Document) -> str:
-    return _encode(doc.to_dict()) + "\n"
+def document_to_json(doc: Document, full: bool = False) -> str:
+    """full=False omits the per-frame signal layer (summary is enough to read)."""
+    return _encode(doc.to_dict(full=full)) + "\n"
 
 
-def write_json(doc: Document, path: str) -> None:
+def write_json(doc: Document, path: str, full: bool = False) -> None:
     with open(path, "w", encoding="utf-8") as fh:
-        fh.write(document_to_json(doc))
+        fh.write(document_to_json(doc, full=full))

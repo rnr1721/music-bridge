@@ -6,8 +6,10 @@ Backends, in order of preference:
 If neither can read the file, DecodeError says exactly what is missing.
 
 The decoder always returns mono float32 in [-1, 1] at TARGET_SR.
-Resampling is linear interpolation for the wave path; ffmpeg does its own
-when it is the backend. The method string reported downstream must name
+On the wave path, downsampling first applies a windowed-sinc low-pass
+(cutoff 0.45 * target rate) so content above the new Nyquist does not fold
+back into the spectrum, then interpolates linearly. ffmpeg does its own
+resampling when it is the backend. The method string reported downstream must name
 the backend actually used — that is provenance, not detail.
 """
 from __future__ import annotations
@@ -33,7 +35,7 @@ class DecodeError(RuntimeError):
 class Audio:
     samples: np.ndarray          # float32, mono, -1..1
     sample_rate: int             # == TARGET_SR after decode()
-    path: str
+    path: str                    # as given by the caller; never written to documents
     sha256: str
     backend: str                 # "wave" or "ffmpeg"
     source_sample_rate: Optional[int] = None
@@ -83,9 +85,19 @@ def _samples_from_wav(path: str):
     return x.astype(np.float32), sr, nch
 
 
+def _lowpass(x: np.ndarray, cutoff: float, taps: int = 101) -> np.ndarray:
+    """Windowed-sinc FIR low-pass; cutoff in cycles/sample (0..0.5)."""
+    n = np.arange(taps) - (taps - 1) / 2.0
+    h = np.sinc(2.0 * cutoff * n) * np.hamming(taps)
+    h /= h.sum()
+    return np.convolve(x, h, mode="same")
+
+
 def _resample_linear(x: np.ndarray, sr_in: int, sr_out: int) -> np.ndarray:
     if sr_in == sr_out or len(x) == 0:
         return x.astype(np.float32)
+    if sr_out < sr_in:
+        x = _lowpass(x.astype(np.float64), 0.45 * sr_out / sr_in)
     n_out = int(round(len(x) * sr_out / sr_in))
     if n_out <= 0:
         return x.astype(np.float32)
@@ -145,7 +157,10 @@ def decode(path: str, target_sr: int = TARGET_SR) -> Audio:
 
     if backend is None:
         source_sr, source_ch = _probe(str(p))
-        x = _decode_with_ffmpeg(str(p), target_sr)
+        try:
+            x = _decode_with_ffmpeg(str(p), target_sr)
+        except DecodeError as exc:
+            raise DecodeError("; ".join(errors + [str(exc)])) from None
         sr, nch = source_sr, source_ch
         backend = "ffmpeg"
 

@@ -38,16 +38,25 @@ def document_to_svg(doc: Document, width: int = 1400, row_h: int = 30,
 
     step = max(1, n // max_cols)
     starts = list(range(0, n, step))
+    chroma_hop = doc.signal["chroma"]["hop_s"]
 
-    def pool(column: List[float]) -> List[float]:
+    def pool(column: List[float], hop: float) -> List[float]:
+        """Max over the same TIME window for every column, whatever its hop.
+
+        0.1 pooled by index: RMS (100 ms hop) was cut with chroma (250 ms)
+        indices, so the line showed only the first 40% of the track.
+        """
         out = []
         for s in starts:
-            window = column[s:s + step]
+            t0, t1 = s * chroma_hop, (s + step) * chroma_hop
+            a = int(round(t0 / hop))
+            b = max(a + 1, int(round(t1 / hop)))
+            window = column[a:b]
             out.append(max(window) if window else 0.0)
         return out
 
-    chroma_pooled = {name: pool(chroma_cols[name].value) for name in PITCH_NAMES}
-    rms_pooled = pool(doc.signal["columns"]["rms"].value)
+    chroma_pooled = {name: pool(chroma_cols[name].value, chroma_hop) for name in PITCH_NAMES}
+    rms_pooled = pool(doc.signal["columns"]["rms"].value, doc.signal["hop_s"])
     max_rms = max(rms_pooled) or 1.0
 
     margin = 40
@@ -83,7 +92,7 @@ def document_to_svg(doc: Document, width: int = 1400, row_h: int = 30,
     )
     parts.append(
         f'<text x="{margin}" y="76" fill="{MUTED}" font-family="monospace" '
-        f'font-size="10">chroma = measured, L1 per frame; key and tempo = inferred; '
+        f'font-size="10">chroma = measured, L1 per frame; key, tempo, section lines = inferred; '
         f'methods and confidence live in the JSON</text>'
     )
 
@@ -129,9 +138,19 @@ def document_to_svg(doc: Document, width: int = 1400, row_h: int = 30,
         f'<polyline points="{joined}" fill="none" stroke="{RMS}" stroke-width="1.2"/>'
     )
 
+    sec = doc.structure.get("sections")
+    total_t = n * chroma_hop
+    if sec is not None and total_t > 0:
+        for item in sec.value[1:]:
+            x = margin + (item["start"] / total_t) * grid_w
+            parts.append(
+                f'<line x1="{x:.2f}" y1="{header_h}" x2="{x:.2f}" y2="{y0 + rms_h}" '
+                f'stroke="{TEXT}" stroke-width="1" stroke-dasharray="3,3" opacity="0.6"/>'
+            )
+
     parts.append(
         f'<text x="{margin}" y="{height - 16}" fill="{MUTED}" font-family="monospace" '
-        f'font-size="10">music-bridge/0.1 — geometric view of the same data model as the JSON</text>'
+        f'font-size="10">music-bridge — geometric view of the same data model as the JSON</text>'
     )
     parts.append("</svg>")
     return "\n".join(parts)

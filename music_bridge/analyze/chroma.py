@@ -31,40 +31,47 @@ FULL_BAND = (55.0, 4000.0)
 BASS_BAND = (55.0, 330.0)
 
 
+BLOCK_FRAMES = 256
+BASS_N_FFT = 16384  # ~1.35 Hz bins at 22.05 kHz: semitones near 55 Hz are ~3 Hz apart
+
+
 def chroma_features(samples: np.ndarray, sr: int, hop_s: float = 0.25,
                     n_fft: int = 4096, fmin: float = FULL_BAND[0],
                     fmax: float = FULL_BAND[1]) -> Dict:
     """Per-frame chroma matrix, shape (n_frames, 12), rows sum to 1.
 
     Only spectral energy between fmin and fmax is projected onto pitch
-    classes; pass BASS_BAND for a harmonic-foundation view.
+    classes; pass BASS_BAND (and n_fft=BASS_N_FFT) for a harmonic-foundation
+    view. FFTs run in blocks so memory stays bounded on long tracks.
     """
     x = np.asarray(samples, dtype=np.float64)
     hop = max(1, int(round(hop_s * sr)))
     if len(x) < n_fft:
         x = np.concatenate([x, np.zeros(n_fft - len(x))])
     n_frames = 1 + (len(x) - n_fft) // hop
-    idx = np.arange(n_fft)[None, :] + hop * np.arange(n_frames)[:, None]
-    frames = x[idx] * np.hanning(n_fft)
-    spec = np.abs(np.fft.rfft(frames, axis=1))
     freqs = np.fft.rfftfreq(n_fft, 1.0 / sr)
 
     valid = (freqs >= fmin) & (freqs <= fmax)
-    f = freqs[valid]
-    pitch_class = np.round(12.0 * np.log2(f / C4_HZ)).astype(int) % 12
-    mags = spec[:, valid]
+    pitch_class = np.round(12.0 * np.log2(freqs[valid] / C4_HZ)).astype(int) % 12
+    window = np.hanning(n_fft)
 
     chroma = np.zeros((n_frames, 12))
-    for k in range(12):
-        mask = pitch_class == k
-        if mask.any():
-            chroma[:, k] = mags[:, mask].sum(axis=1)
+    for start in range(0, n_frames, BLOCK_FRAMES):
+        stop = min(start + BLOCK_FRAMES, n_frames)
+        idx = np.arange(n_fft)[None, :] + hop * np.arange(start, stop)[:, None]
+        mags = np.abs(np.fft.rfft(x[idx] * window, axis=1))[:, valid]
+        for k in range(12):
+            mask = pitch_class == k
+            if mask.any():
+                chroma[start:stop, k] = mags[:, mask].sum(axis=1)
+
     norm = chroma.sum(axis=1, keepdims=True)
     chroma = np.divide(chroma, norm, out=np.zeros_like(chroma), where=norm > 1e-12)
 
     return {
         "hop_s": hop_s,
-        "t": (np.arange(n_frames) * hop_s).tolist(),
+        "n_fft": n_fft,
+        "t": [round(i * hop_s, 3) for i in range(n_frames)],
         "chroma": chroma,
     }
 
@@ -98,11 +105,39 @@ def estimate_key(chroma_frames: np.ndarray,
 
     best, second = scores[0], scores[1]
     margin = best[0] - second[0]
-    confidence = float(np.clip(0.5 + margin * 2.0, 0.0, 0.95))
-    name = f"{PITCH_NAMES[best[1]]} {best[2]}"
+    # Confidence is the margin to the runner-up, scaled so that a 0.15
+    # correlation gap reads as near-certain. A near-tie reads near 0 —
+    # unlike 0.1, which started every estimate at 0.5.
+    confidence = float(np.clip(margin / 0.15, 0.0, 0.95))
     return Claim(
-        name,
+        f"{PITCH_NAMES[best[1]]} {best[2]}",
         "inferred",
-        method,
+        method + "; confidence = (r1 - r2) / 0.15",
         round(confidence, 2),
+    )
+
+
+def key_candidates(chroma_frames: np.ndarray,
+                   bass_frames: Optional[np.ndarray] = None, top: int = 3) -> Claim:
+    """The best `top` keys with their correlation r, strongest first."""
+    mean = np.asarray(chroma_frames, dtype=np.float64).mean(axis=0)
+    if bass_frames is not None:
+        bass_mean = np.asarray(bass_frames, dtype=np.float64).mean(axis=0)
+        if bass_mean.sum() > 1e-12:
+            mean = mean + bass_mean
+    if mean.sum() <= 1e-12:
+        return Claim([], "inferred", "no pitched content detected", 0.0)
+
+    scores = []
+    for tonic in range(12):
+        for mode, profile in (("major", MAJOR_PROFILE), ("minor", MINOR_PROFILE)):
+            r = float(np.corrcoef(mean, np.roll(profile, tonic))[0, 1])
+            scores.append((r, f"{PITCH_NAMES[tonic]} {mode}"))
+    scores.sort(reverse=True)
+    return Claim(
+        [{"key": name, "r": round(r, 3)} for r, name in scores[:top]],
+        "inferred",
+        "Krumhansl-Kessler correlations of the same chroma vector, strongest first "
+        "(the numbers are exact; which key is right is what `key` estimates)",
+        1.0,
     )

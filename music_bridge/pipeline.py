@@ -1,6 +1,7 @@
 """Assemble a music-bridge Document from an audio file.
 
-Flow: decode -> measured frames -> inferred tempo/key -> Document.
+Flow: decode -> measured frames -> inferred tempo/key/sections ->
+readable summary -> Document.
 Every layer keeps its provenance; nothing is silently promoted to fact.
 """
 from __future__ import annotations
@@ -8,20 +9,23 @@ from __future__ import annotations
 import os
 from typing import Optional
 
+from . import __version__
 from .analyze.basics import global_features
-from .analyze.chroma import (BASS_BAND, PITCH_NAMES, chroma_features, estimate_key)
+from .analyze.chroma import (BASS_BAND, BASS_N_FFT, PITCH_NAMES, chroma_features,
+                             estimate_key, key_candidates)
 from .analyze.frames import frame_features
+from .analyze.summary import choose_step, describe_sections, sections, timeline
 from .analyze.tempo import estimate_tempo
 from .decode import decode
 from .model import Claim, Document
 
 UNKNOWNS = [
     "timbre nuance: not captured by RMS, centroid and coarse bands",
-    "vocal expression: not modeled in v0",
+    "vocal expression: not modeled",
     "production intent: not inferable from the signal alone",
-    "meter: not detected in v0",
-    "chords: not estimated in v0",
-    "sections: not segmented in v0",
+    "meter: not detected",
+    "chords: not estimated",
+    "section labels: sections are change points, not verse/chorus/bridge",
     "lyrics: not transcribed",
     "key ambiguity: melody-only excerpts without harmonic context can be "
     "ambiguous; confidence reflects the margin between candidate keys",
@@ -48,7 +52,7 @@ def _rounded(values, digits: int = 6):
 def analyze(path: str, title: Optional[str] = None, artist: Optional[str] = None,
             album: Optional[str] = None, year: Optional[int] = None,
             note: Optional[str] = None, author: Optional[str] = None,
-            target_sr: int = 22050) -> Document:
+            target_sr: int = 22050, step: Optional[float] = None) -> Document:
     """Analyze one audio file into a Document."""
     audio = decode(path, target_sr=target_sr)
     frames = frame_features(audio.samples, audio.sample_rate)
@@ -56,8 +60,17 @@ def analyze(path: str, title: Optional[str] = None, artist: Optional[str] = None
     tempo, tempo_alternatives = estimate_tempo(audio.samples, audio.sample_rate)
     chroma = chroma_features(audio.samples, audio.sample_rate)
     bass_chroma = chroma_features(audio.samples, audio.sample_rate,
-                                  fmax=BASS_BAND[1])
+                                  n_fft=BASS_N_FFT, fmax=BASS_BAND[1])
     key = estimate_key(chroma["chroma"], bass_chroma["chroma"])
+    keys = key_candidates(chroma["chroma"], bass_chroma["chroma"])
+
+    duration = audio.duration_s
+    sec = sections(frames, chroma, duration)
+    summary = {
+        "global": None,  # filled below from the signal layer
+        "timeline": timeline(frames, chroma, duration, step or choose_step(duration)),
+        "sections": describe_sections(sec, frames, chroma),
+    }
 
     work = {
         "title": _meta_claim(title, "title"),
@@ -65,12 +78,14 @@ def analyze(path: str, title: Optional[str] = None, artist: Optional[str] = None
         "album": _meta_claim(album, "album"),
         "year": _meta_claim(year, "year"),
         "duration_s": Claim(
-            round(audio.duration_s, 3), "measured",
+            round(duration, 3), "measured",
             f"decoded sample count / sample rate ({audio.backend} backend)", 1.0,
         ),
         "source": {
             "kind": "file",
-            "path": os.path.abspath(audio.path),
+            # basename only: an absolute path leaks the analyst's filesystem;
+            # sha256 already identifies the exact bytes analyzed
+            "name": os.path.basename(audio.path),
             "sha256": audio.sha256,
             "sample_rate": audio.sample_rate,
             "channels": 1,
@@ -89,7 +104,9 @@ def analyze(path: str, title: Optional[str] = None, artist: Optional[str] = None
         "n_frames": len(frames["t"]),
         "columns": {
             "t": Claim(_rounded(frames["t"], 3), "measured", "frame index * hop_s", 1.0),
-            "rms": Claim(_rounded(frames["rms"]), "measured", frame_method + "; RMS per frame", 1.0),
+            "rms": Claim(_rounded(frames["rms"]), "measured",
+                         f"RMS of the raw (unwindowed) {frames['n_fft']}-sample frame, "
+                         f"{frames['hop_s'] * 1000:.0f} ms hop", 1.0),
             "centroid_hz": Claim(
                 _rounded(frames["centroid_hz"]), "measured",
                 frame_method + "; magnitude-weighted mean frequency", 1.0,
@@ -139,12 +156,16 @@ def analyze(path: str, title: Optional[str] = None, artist: Optional[str] = None
         },
     }
 
+    # the global loudness facts are small and useful: also part of the summary
+    summary["global"] = signal["global"]
+
     structure = {
         "tempo_bpm": tempo,
         "tempo_candidates": tempo_alternatives,
         "key": key,
+        "key_candidates": keys,
+        "sections": sec,
         "meter": None,
-        "sections": [],
         "chords": [],
     }
 
@@ -154,5 +175,8 @@ def analyze(path: str, title: Optional[str] = None, artist: Optional[str] = None
         "unknowns": UNKNOWNS,
     }
 
-    return Document(work=work, signal=signal, structure=structure,
-                    interpretation=interpretation)
+    return Document(
+        work=work, summary=summary, signal=signal, structure=structure,
+        interpretation=interpretation,
+        generator={"tool": "music-bridge", "version": __version__},
+    )

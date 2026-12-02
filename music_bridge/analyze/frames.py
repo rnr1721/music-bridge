@@ -33,12 +33,13 @@ def frame_features(samples: np.ndarray, sr: int,
     """
     x = np.asarray(samples, dtype=np.float64)
     hop = max(1, int(round(hop_s * sr)))
-    window = np.hanning(n_fft)
-    frames = _frame_signal(x, n_fft, hop) * window
+    raw = _frame_signal(x, n_fft, hop)
+    # RMS on the raw frame: the Hann window would under-read it by ~4 dB
+    # (sqrt(3/8)), making frame RMS incomparable with the global RMS.
+    rms = np.sqrt((raw ** 2).mean(axis=1))
+    frames = raw * np.hanning(n_fft)
     spec = np.abs(np.fft.rfft(frames, axis=1))
     freqs = np.fft.rfftfreq(n_fft, 1.0 / sr)
-
-    rms = np.sqrt((frames ** 2).mean(axis=1))
     mag_sum = spec.sum(axis=1) + 1e-12
     centroid = (spec * freqs[None, :]).sum(axis=1) / mag_sum
 

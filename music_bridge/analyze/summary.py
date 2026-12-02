@@ -1,0 +1,212 @@
+"""Readable views of the measured layers.
+
+timeline  — the signal layer aggregated into a few dozen rows (measured:
+            every value is a mean/median of measured frames over a window).
+sections  — boundaries where loudness, timbre and harmony change together
+            (inferred: Foote checkerboard novelty over a self-similarity
+            matrix). These are change points, not "verse" / "chorus" labels.
+
+Both exist so an agent can read the shape of a whole song in a few
+kilobytes instead of a megabyte of frames.
+"""
+from __future__ import annotations
+
+import math
+from typing import Dict, List
+
+import numpy as np
+
+from ..model import Claim
+from .chroma import PITCH_NAMES
+
+NICE_STEPS = (2.0, 3.0, 4.0, 5.0, 6.0, 8.0, 10.0, 15.0, 20.0, 30.0)
+MAX_ROWS = 48
+
+
+def choose_step(duration_s: float, max_rows: int = MAX_ROWS) -> float:
+    for step in NICE_STEPS:
+        if duration_s / step <= max_rows:
+            return step
+    return float(math.ceil(duration_s / max_rows))
+
+
+def _db(power: float) -> float:
+    return round(10.0 * math.log10(power + 1e-12), 1)
+
+
+def _top_pitches(vec: np.ndarray, n: int = 3) -> List[str]:
+    if vec.sum() <= 1e-12:
+        return []
+    order = np.argsort(vec)[::-1][:n]
+    return [PITCH_NAMES[i] for i in order if vec[i] > 0.0]
+
+
+def timeline(frames: Dict, chroma: Dict, duration_s: float, step: float) -> Dict:
+    """Aggregate per-frame features into rows of `step` seconds."""
+    hop = frames["hop_s"]
+    rms = np.asarray(frames["rms"])
+    centroid = np.asarray(frames["centroid_hz"])
+    low = np.asarray(frames["band_low"])
+    mid = np.asarray(frames["band_mid"])
+    high = np.asarray(frames["band_high"])
+    onset = np.asarray(frames["onset"])
+    ch = np.asarray(chroma["chroma"])
+    ch_hop = chroma["hop_s"]
+
+    onset_ref = float(np.percentile(onset, 95)) if onset.size else 0.0
+    n_rows = max(1, int(math.ceil(duration_s / step)))
+
+    cols = {k: [] for k in ("t", "loud_dbfs", "bright_hz", "low", "mid", "high", "activity", "pitches")}
+    for r in range(n_rows):
+        t0, t1 = r * step, min((r + 1) * step, duration_s)
+        a, b = int(t0 / hop), max(int(t0 / hop) + 1, int(math.ceil(t1 / hop)))
+        a, b = min(a, len(rms) - 1), min(b, len(rms))
+        sl = slice(a, b)
+        power = float(np.mean(rms[sl] ** 2))
+        voiced = rms[sl] > 1e-4
+
+        cols["t"].append(round(t0, 2))
+        cols["loud_dbfs"].append(_db(power))
+        cols["bright_hz"].append(int(round(float(np.median(centroid[sl][voiced])))) if voiced.any() else 0)
+        cols["low"].append(round(float(np.mean(low[sl])), 2))
+        cols["mid"].append(round(float(np.mean(mid[sl])), 2))
+        cols["high"].append(round(float(np.mean(high[sl])), 3))
+        cols["activity"].append(
+            round(float(np.clip(np.mean(onset[sl]) / onset_ref, 0.0, 1.0)), 2) if onset_ref > 0 else 0.0
+        )
+        ca, cb = int(t0 / ch_hop), max(int(t0 / ch_hop) + 1, int(math.ceil(t1 / ch_hop)))
+        cvec = ch[min(ca, len(ch) - 1):min(cb, len(ch))].mean(axis=0) if len(ch) else np.zeros(12)
+        cols["pitches"].append(_top_pitches(cvec) if power > 1e-8 else [])
+
+    m = f"mean over {step:g} s windows of the measured frame layer"
+    return {
+        "step_s": step,
+        "rows": n_rows,
+        "columns": {
+            "t": Claim(cols["t"], "measured", "window start, seconds", 1.0),
+            "loud_dbfs": Claim(cols["loud_dbfs"], "measured", m + "; 10*log10(mean RMS^2), full scale = 0 dB", 1.0),
+            "bright_hz": Claim(cols["bright_hz"], "measured", "median spectral centroid over the window (non-silent frames)", 1.0),
+            "low": Claim(cols["low"], "measured", m + "; energy fraction 0-250 Hz", 1.0),
+            "mid": Claim(cols["mid"], "measured", m + "; energy fraction 250-2000 Hz", 1.0),
+            "high": Claim(cols["high"], "measured", m + "; energy fraction above 2000 Hz", 1.0),
+            "activity": Claim(cols["activity"], "measured",
+                              m + "; onset strength relative to the track's 95th percentile (0..1)", 1.0),
+            "pitches": Claim(cols["pitches"], "measured",
+                             "three strongest pitch classes of the mean chroma over the window", 1.0),
+        },
+    }
+
+
+def _feature_matrix(frames: Dict, chroma: Dict, duration_s: float, res: float) -> np.ndarray:
+    """One row per `res` seconds: loudness, brightness, bands, activity, chroma."""
+    hop = frames["hop_s"]
+    n = max(1, int(duration_s / res))
+    rms = np.asarray(frames["rms"])
+    cen = np.asarray(frames["centroid_hz"])
+    bands = np.stack([frames["band_low"], frames["band_mid"], frames["band_high"]], axis=1)
+    onset = np.asarray(frames["onset"])
+    ch = np.asarray(chroma["chroma"])
+    ch_hop = chroma["hop_s"]
+
+    rows = []
+    for i in range(n):
+        a = min(int(i * res / hop), len(rms) - 1)
+        b = max(a + 1, min(int((i + 1) * res / hop), len(rms)))
+        ca = min(int(i * res / ch_hop), max(len(ch) - 1, 0))
+        cb = max(ca + 1, min(int((i + 1) * res / ch_hop), len(ch)))
+        loud = 10.0 * np.log10(np.mean(rms[a:b] ** 2) + 1e-12)
+        bright = np.log2(np.mean(cen[a:b]) + 1.0)
+        cvec = ch[ca:cb].mean(axis=0) if len(ch) else np.zeros(12)
+        rows.append(np.concatenate([[loud, bright], bands[a:b].mean(axis=0), [np.mean(onset[a:b])], cvec]))
+
+    feats = np.asarray(rows, dtype=np.float64)
+    # z-score each group so loudness (dB) does not outweigh fractions;
+    # chroma (12 dims) is scaled down to weigh about as much as the rest.
+    mu, sd = feats.mean(axis=0), feats.std(axis=0) + 1e-9
+    feats = (feats - mu) / sd
+    feats[:, 6:] *= math.sqrt(6.0 / 12.0)
+    return feats
+
+
+def sections(frames: Dict, chroma: Dict, duration_s: float, res: float = 1.0) -> Claim:
+    """Change points by Foote novelty; returns a Claim with a list of sections."""
+    method = ("Foote checkerboard novelty on a cosine self-similarity matrix of "
+              "1 s feature vectors (loudness, brightness, bands, activity, chroma); "
+              "peaks >= 6 s apart above mean + 0.5 sd. Boundaries mark changes, "
+              "not verse/chorus labels.")
+
+    if duration_s < 12.0:
+        return Claim([{"start": 0.0, "end": round(duration_s, 2)}], "inferred",
+                     "track shorter than 12 s: treated as one section", 0.0)
+
+    X = _feature_matrix(frames, chroma, duration_s, res)
+    n = len(X)
+    unit = X / (np.linalg.norm(X, axis=1, keepdims=True) + 1e-9)
+    S = unit @ unit.T
+
+    half = int(min(8, max(3, n // 8)))
+    g = np.exp(-0.5 * ((np.arange(-half, half) + 0.5) / (0.5 * half)) ** 2)
+    sign = np.sign(np.arange(-half, half) + 0.5)
+    kernel = np.outer(sign * g, sign * g)
+
+    padded = np.pad(S, half, mode="edge")
+    novelty = np.array([np.sum(padded[i:i + 2 * half, i:i + 2 * half] * kernel) for i in range(n)])
+    novelty = np.maximum(novelty, 0.0)
+    if novelty.max() <= 1e-9:
+        return Claim([{"start": 0.0, "end": round(duration_s, 2)}], "inferred", method, 0.0)
+    novelty /= novelty.max()
+
+    threshold = novelty.mean() + 0.5 * novelty.std()
+    min_gap = int(6.0 / res)
+    candidates = [i for i in range(1, n - 1)
+                  if novelty[i] >= novelty[i - 1] and novelty[i] > novelty[i + 1]
+                  and novelty[i] > threshold and i * res > 3.0 and (n - i) * res > 3.0]
+    candidates.sort(key=lambda i: novelty[i], reverse=True)
+    chosen: List[int] = []
+    for i in candidates:
+        if all(abs(i - j) >= min_gap for j in chosen):
+            chosen.append(i)
+    chosen.sort()
+
+    edges = [0.0] + [round(i * res, 1) for i in chosen] + [round(duration_s, 2)]
+    strengths = [None] + [round(float(novelty[i]), 2) for i in chosen]
+    out = [{"start": edges[k], "end": edges[k + 1], "boundary_strength": strengths[k]}
+           for k in range(len(edges) - 1)]
+
+    conf = round(float(np.mean([s for s in strengths if s is not None])), 2) if chosen else 0.0
+    return Claim(out, "inferred", method + "; confidence = mean boundary strength", min(conf, 0.95))
+
+
+def describe_sections(sec_claim: Claim, frames: Dict, chroma: Dict) -> Claim:
+    """Measured profile of each inferred section."""
+    hop = frames["hop_s"]
+    rms = np.asarray(frames["rms"])
+    cen = np.asarray(frames["centroid_hz"])
+    onset = np.asarray(frames["onset"])
+    ch = np.asarray(chroma["chroma"])
+    ch_hop = chroma["hop_s"]
+    ref = float(np.percentile(onset, 95)) if onset.size else 0.0
+
+    rows = []
+    prev_db = None
+    for s in sec_claim.value:
+        a = min(int(s["start"] / hop), len(rms) - 1)
+        b = max(a + 1, min(int(s["end"] / hop), len(rms)))
+        ca = min(int(s["start"] / ch_hop), max(len(ch) - 1, 0))
+        cb = max(ca + 1, min(int(s["end"] / ch_hop), len(ch)))
+        db = _db(float(np.mean(rms[a:b] ** 2)))
+        voiced = rms[a:b] > 1e-4
+        rows.append({
+            "start": s["start"],
+            "end": s["end"],
+            "loud_dbfs": db,
+            "delta_db": None if prev_db is None else round(db - prev_db, 1),
+            "bright_hz": int(round(float(np.median(cen[a:b][voiced])))) if voiced.any() else 0,
+            "activity": round(float(np.clip(np.mean(onset[a:b]) / ref, 0, 1)), 2) if ref > 0 else 0.0,
+            "pitches": _top_pitches(ch[ca:cb].mean(axis=0)) if len(ch) else [],
+        })
+        prev_db = db
+
+    return Claim(rows, "measured",
+                 "per-section aggregates of the measured frame layer "
+                 "(section bounds themselves are inferred, see structure.sections)", 1.0)
