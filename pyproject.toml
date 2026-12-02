@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "music-bridge"
+version = "0.1.0"
+description = "Translate music into a structured, honest document (JSON + SVG)"
+requires-python = ">=3.9"
+dependencies = ["numpy>=1.22"]
+
+[project.scripts]
+music-bridge = "music_bridge.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["music_bridge*"]
