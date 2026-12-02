@@ -1,8 +1,8 @@
 {
-  "schema": "music-bridge/0.1",
+  "schema": "music-bridge/0.2",
   "generator": {
-    "tool": "music_bridge",
-    "version": "0.1.0"
+    "tool": "music-bridge",
+    "version": "0.2.0"
   },
   "work": {
     "title": {
@@ -22,8 +22,8 @@
     },
     "source": {
       "kind": "file",
-      "path": "/home/sandbox-user/music-bridge/examples/ode_to_joy.wav",
-      "sha256": "5f9e2ed0f93ac266af5a9930c9e378169f61f55e0b0ee9bc0b30ed985de5a995",
+      "name": "ode_to_joy.wav",
+      "sha256": "1ab59a0758d97e032518a90ed9ac7a8010a0da80979eaedfceb1a9e202be307a",
       "sample_rate": 22050,
       "channels": 1,
       "source_sample_rate": 22050,
@@ -31,187 +31,182 @@
       "backend": "wave"
     }
   },
-  "signal": {
-    "hop_s": 0.1,
-    "n_frames": 80,
-    "columns": {
-      "t": {
-        "value": [0.0,0.1,0.2,0.3,0.4,0.5,0.6,0.7,0.8,0.9,1.0,1.1,1.2,1.3,1.4,1.5,1.6,1.7,1.8,1.9,2.0,2.1,2.2,2.3,2.4,2.5,2.6,2.7,2.8,2.9,3.0,3.1,3.2,3.3,3.4,3.5,3.6,3.7,3.8,3.9,4.0,4.1,4.2,4.3,4.4,4.5,4.6,4.7,4.8,4.9,5.0,5.1,5.2,5.3,5.4,5.5,5.6,5.7,5.8,5.9,6.0,6.1,6.2,6.3,6.4,6.5,6.6,6.7,6.8,6.9,7.0,7.1,7.2,7.3,7.4,7.5,7.6,7.7,7.8,7.9],
-        "level": "measured",
-        "method": "frame index * hop_s",
-        "confidence": 1.0
-      },
-      "rms": {
-        "value": [0.346271,0.346307,0.346307,0.346307,0.344832,0.346271,0.346307,0.346307,0.346307,0.344832,0.346271,0.346307,0.346306,0.346307,0.34483,0.346271,0.346306,0.346306,0.346306,0.34483,0.346271,0.346306,0.346306,0.346306,0.34483,0.346271,0.346307,0.346306,0.346307,0.34483,0.346271,0.346307,0.346307,0.346307,0.344832,0.346271,0.346306,0.346306,0.346307,0.344831,0.346271,0.346306,0.346307,0.346306,0.344832,0.346271,0.346306,0.346307,0.346306,0.344832,0.346271,0.346306,0.346306,0.346307,0.344831,0.346271,0.346307,0.346307,0.346307,0.344832,0.346271,0.346307,0.346307,0.346307,0.346307,0.346307,0.346307,0.211261,0.346306,0.344824,0.346272,0.346306,0.346306,0.346307,0.346306,0.346307,0.346306,0.346306,0.346307,0.344814],
-        "level": "measured",
-        "method": "numpy rFFT, 2048-sample Hann window, 100 ms hop; RMS per frame",
-        "confidence": 1.0
-      },
-      "centroid_hz": {
-        "value": [660.428167,660.081286,660.138326,660.085314,660.971118,660.428167,660.081286,660.138326,660.085314,660.971118,699.824914,699.611147,699.449928,699.626821,699.811474,785.476458,784.987131,784.987961,784.993075,785.399506,785.476458,784.987131,784.987961,784.993075,785.399506,699.824914,699.611147,699.449928,699.626821,699.811474,660.428167,660.081286,660.138326,660.085314,660.971118,588.753427,588.419758,588.270194,588.40037,588.912192,524.978214,524.45617,524.469838,524.458212,525.17168,524.978214,524.45617,524.469838,524.458212,525.17168,588.753427,588.419758,588.270194,588.40037,588.912192,660.428167,660.081286,660.138326,660.085314,660.971118,660.428167,660.081286,660.138326,660.085314,660.06194,660.073795,660.081286,620.437707,588.421034,589.112278,588.749202,588.421739,588.267197,588.403198,588.376416,588.352197,588.421739,588.267197,588.403198,588.914232],
-        "level": "measured",
-        "method": "numpy rFFT, 2048-sample Hann window, 100 ms hop; magnitude-weighted mean frequency",
-        "confidence": 1.0
-      },
-      "band_low": {
-        "value": [0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,6e-06,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],
-        "level": "measured",
-        "method": "numpy rFFT, 2048-sample Hann window, 100 ms hop; energy fraction 0-250 Hz",
-        "confidence": 1.0
-      },
-      "band_mid": {
-        "value": [1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,0.999994,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0],
-        "level": "measured",
-        "method": "numpy rFFT, 2048-sample Hann window, 100 ms hop; energy fraction 250-2000 Hz",
-        "confidence": 1.0
-      },
-      "band_high": {
-        "value": [0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],
-        "level": "measured",
-        "method": "numpy rFFT, 2048-sample Hann window, 100 ms hop; energy fraction 2000 Hz and above",
-        "confidence": 1.0
-      },
-      "onset": {
-        "value": [0.0,0.000855,8.5e-05,8.1e-05,0.032284,0.006253,0.000855,8.5e-05,8.1e-05,0.032284,0.790912,0.000977,6.4e-05,9.4e-05,0.032898,0.823836,0.000899,5e-06,7e-06,0.032459,0.006243,0.000899,5e-06,7e-06,0.032459,0.824228,0.000977,6.4e-05,9.4e-05,0.032898,0.790844,0.000855,8.5e-05,8.1e-05,0.032284,0.839231,0.00037,8.1e-05,9.2e-05,0.029979,0.834013,0.000359,8.2e-05,8.3e-05,0.030274,0.008258,0.000359,8.2e-05,8.3e-05,0.030274,0.835156,0.00037,8.1e-05,9.2e-05,0.029979,0.825096,0.000855,8.5e-05,8.1e-05,0.032284,0.006253,0.000855,8.5e-05,8.1e-05,7e-05,2.9e-05,7.5e-05,0.75738,0.429949,0.030227,0.008544,0.000363,8.7e-05,9.1e-05,6.5e-05,4.5e-05,7.4e-05,8.7e-05,9.1e-05,0.030153],
-        "level": "measured",
-        "method": "numpy rFFT, 2048-sample Hann window, 100 ms hop; half-wave rectified spectral flux",
-        "confidence": 1.0
-      }
-    },
-    "chroma": {
-      "hop_s": 0.25,
-      "columns": {
-        "t": {
-          "value": [0.0,0.25,0.5,0.75,1.0,1.25,1.5,1.75,2.0,2.25,2.5,2.75,3.0,3.25,3.5,3.75,4.0,4.25,4.5,4.75,5.0,5.25,5.5,5.75,6.0,6.25,6.5,6.75,7.0,7.25,7.5,7.75],
-          "level": "measured",
-          "method": "frame index * hop_s",
-          "confidence": 1.0
-        },
-        "C": {
-          "value": [0.0002,0.0001,0.0002,0.0001,0.0001,0.0,0.0001,0.0,0.0001,0.0,0.0001,0.0,0.0002,0.0001,0.0006,0.0001,0.9882,0.9914,0.9881,0.9914,0.0006,0.0001,0.0002,0.0001,0.0002,0.0001,0.0001,0.0007,0.0007,0.0001,0.0001,0.0001],
-          "level": "measured",
-          "method": "FFT energy mapped to pitch class C, L1-normalized per frame",
-          "confidence": 1.0
-        },
-        "C#": {
-          "value": [0.0002,0.0001,0.0002,0.0001,0.0001,0.0,0.0001,0.0,0.0001,0.0,0.0001,0.0,0.0002,0.0001,0.0012,0.0007,0.003,0.0028,0.003,0.0028,0.0012,0.0007,0.0002,0.0001,0.0002,0.0001,0.0001,0.0012,0.0012,0.0007,0.0007,0.0007],
-          "level": "measured",
-          "method": "FFT energy mapped to pitch class C#, L1-normalized per frame",
-          "confidence": 1.0
-        },
-        "D": {
-          "value": [0.0008,0.0005,0.0008,0.0005,0.0003,0.0001,0.0001,0.0,0.0001,0.0,0.0003,0.0001,0.0009,0.0005,0.9947,0.9982,0.0011,0.0004,0.0011,0.0004,0.9945,0.9982,0.0009,0.0005,0.0009,0.0005,0.0005,0.9944,0.9944,0.9982,0.9982,0.9982],
-          "level": "measured",
-          "method": "FFT energy mapped to pitch class D, L1-normalized per frame",
-          "confidence": 1.0
-        },
-        "D#": {
-          "value": [0.0047,0.0041,0.0047,0.0041,0.0007,0.0003,0.0001,0.0,0.0001,0.0,0.0007,0.0003,0.0048,0.0041,0.0011,0.0008,0.0004,0.0001,0.0004,0.0001,0.0011,0.0008,0.0048,0.0041,0.0048,0.0041,0.0041,0.0011,0.0011,0.0008,0.0008,0.0008],
-          "level": "measured",
-          "method": "FFT energy mapped to pitch class D#, L1-normalized per frame",
-          "confidence": 1.0
-        },
-        "E": {
-          "value": [0.988,0.9907,0.988,0.9907,0.0069,0.0063,0.0002,0.0001,0.0002,0.0001,0.007,0.0063,0.9878,0.9907,0.0008,0.0001,0.0002,0.0001,0.0002,0.0001,0.0009,0.0001,0.9876,0.9907,0.9876,0.9907,0.9907,0.0009,0.0009,0.0001,0.0001,0.0001],
-          "level": "measured",
-          "method": "FFT energy mapped to pitch class E, L1-normalized per frame",
-          "confidence": 1.0
-        },
-        "F": {
-          "value": [0.0045,0.0038,0.0045,0.0038,0.9858,0.9886,0.0007,0.0003,0.0007,0.0003,0.9857,0.9886,0.0046,0.0038,0.0003,0.0,0.0002,0.0,0.0002,0.0,0.0004,0.0,0.0046,0.0038,0.0046,0.0038,0.0038,0.0004,0.0004,0.0,0.0,0.0],
-          "level": "measured",
-          "method": "FFT energy mapped to pitch class F, L1-normalized per frame",
-          "confidence": 1.0
-        },
-        "F#": {
-          "value": [0.0008,0.0004,0.0008,0.0004,0.0048,0.0041,0.0044,0.0036,0.0044,0.0036,0.0049,0.0041,0.0008,0.0004,0.0002,0.0,0.0002,0.0,0.0002,0.0,0.0002,0.0,0.0009,0.0004,0.0009,0.0004,0.0004,0.0002,0.0002,0.0,0.0,0.0],
-          "level": "measured",
-          "method": "FFT energy mapped to pitch class F#, L1-normalized per frame",
-          "confidence": 1.0
-        },
-        "G": {
-          "value": [0.0002,0.0001,0.0002,0.0001,0.0005,0.0003,0.9884,0.9912,0.9883,0.9912,0.0005,0.0003,0.0002,0.0001,0.0002,0.0,0.0002,0.0,0.0002,0.0,0.0002,0.0,0.0002,0.0001,0.0002,0.0001,0.0001,0.0002,0.0002,0.0,0.0,0.0],
-          "level": "measured",
-          "method": "FFT energy mapped to pitch class G, L1-normalized per frame",
-          "confidence": 1.0
-        },
-        "G#": {
-          "value": [0.0002,0.0001,0.0002,0.0001,0.0002,0.0001,0.0051,0.0043,0.0051,0.0043,0.0003,0.0001,0.0002,0.0001,0.0001,0.0,0.0003,0.0001,0.0003,0.0001,0.0001,0.0,0.0002,0.0001,0.0002,0.0001,0.0001,0.0001,0.0001,0.0,0.0,0.0],
-          "level": "measured",
-          "method": "FFT energy mapped to pitch class G#, L1-normalized per frame",
-          "confidence": 1.0
-        },
-        "A": {
-          "value": [0.0001,0.0,0.0001,0.0,0.0002,0.0001,0.0005,0.0003,0.0005,0.0003,0.0002,0.0001,0.0001,0.0,0.0002,0.0,0.0004,0.0001,0.0004,0.0001,0.0002,0.0,0.0001,0.0,0.0001,0.0,0.0,0.0002,0.0002,0.0,0.0,0.0],
-          "level": "measured",
-          "method": "FFT energy mapped to pitch class A, L1-normalized per frame",
-          "confidence": 1.0
-        },
-        "A#": {
-          "value": [0.0001,0.0,0.0001,0.0,0.0001,0.0,0.0002,0.0001,0.0002,0.0001,0.0001,0.0,0.0001,0.0,0.0002,0.0,0.0007,0.0004,0.0007,0.0004,0.0002,0.0,0.0001,0.0,0.0001,0.0,0.0,0.0002,0.0002,0.0,0.0,0.0],
-          "level": "measured",
-          "method": "FFT energy mapped to pitch class A#, L1-normalized per frame",
-          "confidence": 1.0
-        },
-        "B": {
-          "value": [0.0001,0.0,0.0001,0.0,0.0001,0.0,0.0001,0.0,0.0001,0.0,0.0001,0.0,0.0001,0.0,0.0004,0.0,0.0052,0.0046,0.0052,0.0046,0.0004,0.0,0.0001,0.0,0.0001,0.0,0.0001,0.0004,0.0004,0.0,0.0,0.0],
-          "level": "measured",
-          "method": "FFT energy mapped to pitch class B, L1-normalized per frame",
-          "confidence": 1.0
-        }
-      }
-    },
+  "summary": {
     "global": {
       "rms": {
-        "value": 0.551332,
+        "value": 0.272685,
         "level": "measured",
         "method": "global RMS over decoded samples",
         "confidence": 1.0
       },
       "rms_dbfs": {
-        "value": -5.17,
+        "value": -11.29,
         "level": "measured",
         "method": "20*log10(global RMS), full scale = 1.0",
         "confidence": 1.0
       },
       "dynamic_range_db": {
-        "value": 0.04,
+        "value": 1.45,
         "level": "measured",
         "method": "95th minus 10th percentile of per-frame RMS, in dB",
         "confidence": 1.0
       }
+    },
+    "timeline": {
+      "step_s": 2.0,
+      "rows": 4,
+      "columns": {
+        "t": {
+          "value": [0.0,2.0,4.0,6.0],
+          "level": "measured",
+          "method": "window start, seconds",
+          "confidence": 1.0
+        },
+        "loud_dbfs": {
+          "value": [-11.3,-11.3,-11.3,-11.2],
+          "level": "measured",
+          "method": "mean over 2 s windows of the measured frame layer; 10*log10(mean RMS^2), full scale = 0 dB",
+          "confidence": 1.0
+        },
+        "bright_hz": {
+          "value": [534,534,438,463],
+          "level": "measured",
+          "method": "median spectral centroid over the window (non-silent frames)",
+          "confidence": 1.0
+        },
+        "low": {
+          "value": [0.0,0.0,0.02,0.0],
+          "level": "measured",
+          "method": "mean over 2 s windows of the measured frame layer; energy fraction 0-250 Hz",
+          "confidence": 1.0
+        },
+        "mid": {
+          "value": [1.0,1.0,0.98,1.0],
+          "level": "measured",
+          "method": "mean over 2 s windows of the measured frame layer; energy fraction 250-2000 Hz",
+          "confidence": 1.0
+        },
+        "high": {
+          "value": [0.0,0.0,0.0,0.0],
+          "level": "measured",
+          "method": "mean over 2 s windows of the measured frame layer; energy fraction above 2000 Hz",
+          "confidence": 1.0
+        },
+        "activity": {
+          "value": [0.11,0.16,0.17,0.07],
+          "level": "measured",
+          "method": "mean over 2 s windows of the measured frame layer; onset strength relative to the track's 95th percentile (0..1)",
+          "confidence": 1.0
+        },
+        "pitches": {
+          "value": [
+            [
+              "E",
+              "F",
+              "G"
+            ],
+            [
+              "D",
+              "E",
+              "F"
+            ],
+            [
+              "C",
+              "E",
+              "D"
+            ],
+            [
+              "D",
+              "E",
+              "A"
+            ]
+          ],
+          "level": "measured",
+          "method": "three strongest pitch classes of the mean chroma over the window",
+          "confidence": 1.0
+        }
+      }
+    },
+    "sections": {
+      "value": [
+        {
+          "start": 0.0,
+          "end": 8.0,
+          "loud_dbfs": -11.2,
+          "delta_db": null,
+          "bright_hz": 517,
+          "activity": 0.13,
+          "pitches": [
+            "D",
+            "E",
+            "G"
+          ]
+        }
+      ],
+      "level": "measured",
+      "method": "per-section aggregates of the measured frame layer (section bounds themselves are inferred, see structure.sections)",
+      "confidence": 1.0
     }
   },
   "structure": {
     "tempo_bpm": {
-      "value": 119.7,
+      "value": 119.8,
       "level": "inferred",
-      "method": "autocorrelation of spectral-flux onset envelope (5 ms hop, 40-240 BPM)",
+      "method": "autocorrelation of log-compressed spectral-flux onset envelope (5 ms hop, 40-240 BPM), weighted by a log-normal tempo prior (120 BPM, 1 octave)",
       "confidence": 0.95
     },
     "tempo_candidates": {
       "value": [
         {
           "bpm": 120.0,
-          "strength": 0.761
+          "strength": 0.849
         },
         {
           "bpm": 60.0,
-          "strength": 0.743
+          "strength": 0.739
         }
       ],
       "level": "inferred",
-      "method": "local maxima of the same autocorrelation",
+      "method": "local maxima of the same autocorrelation, unweighted, strongest first",
       "confidence": 0.95
     },
     "key": {
-      "value": "D minor",
+      "value": "E minor",
       "level": "inferred",
-      "method": "Krumhansl-Kessler profile correlation over mean chroma combined with bass-band chroma (55-330 Hz)",
-      "confidence": 0.52
+      "method": "Krumhansl-Kessler profile correlation over mean chroma combined with bass-band chroma (55-330 Hz); confidence = (r1 - r2) / 0.15",
+      "confidence": 0.35
+    },
+    "key_candidates": {
+      "value": [
+        {
+          "key": "E minor",
+          "r": 0.523
+        },
+        {
+          "key": "D minor",
+          "r": 0.47
+        },
+        {
+          "key": "G major",
+          "r": 0.443
+        }
+      ],
+      "level": "inferred",
+      "method": "Krumhansl-Kessler correlations of the same chroma vector, strongest first (the numbers are exact; which key is right is what `key` estimates)",
+      "confidence": 1.0
+    },
+    "sections": {
+      "value": [
+        {
+          "start": 0.0,
+          "end": 8.0
+        }
+      ],
+      "level": "inferred",
+      "method": "track shorter than 12 s: treated as one section",
+      "confidence": 0.0
     },
     "meter": null,
-    "sections": [],
     "chords": []
   },
   "interpretation": {
@@ -219,11 +214,11 @@
     "author": "Ada",
     "unknowns": [
       "timbre nuance: not captured by RMS, centroid and coarse bands",
-      "vocal expression: not modeled in v0",
+      "vocal expression: not modeled",
       "production intent: not inferable from the signal alone",
-      "meter: not detected in v0",
-      "chords: not estimated in v0",
-      "sections: not segmented in v0",
+      "meter: not detected",
+      "chords: not estimated",
+      "section labels: sections are change points, not verse/chorus/bridge",
       "lyrics: not transcribed",
       "key ambiguity: melody-only excerpts without harmonic context can be ambiguous; confidence reflects the margin between candidate keys",
       "tempo ambiguity: the autocorrelation peak can be a subdivision or a multiple of the beat; when confidence is low, read tempo_candidates"

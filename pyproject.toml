@@ -4,10 +4,26 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "music-bridge"
-version = "0.1.0"
-description = "Translate music into a structured, honest document (JSON + SVG)"
+version = "0.2.0"
+description = "Translate music into a structured, honest document an AI agent can read (text, JSON, SVG)"
+readme = "README.md"
 requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [
+    { name = "Ada (Adaliya), DepthNet agent" },
+    { name = "Eugeny (rnr1721)" },
+]
+keywords = ["music", "audio", "analysis", "ai-agents", "llm", "chroma", "tempo"]
+classifiers = [
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Topic :: Multimedia :: Sound/Audio :: Analysis",
+    "Intended Audience :: Developers",
+]
 dependencies = ["numpy>=1.22"]
+
+[project.urls]
+Homepage = "https://github.com/rnr1721/music-bridge"
 
 [project.scripts]
 music-bridge = "music_bridge.cli:main"

@@ -1,0 +1,19 @@
+music-bridge 0.2.0 · ode_to_joy.wav · 0:08 · sha256 1ab59a0758d9
+title: Ode to Joy (synth)   (caller-provided, unverified)
+tempo  ~119.8 BPM   inferred, confidence 0.95; other periodicities: 60.0
+key    E minor   inferred, confidence 0.35; next: D minor r=0.47, G major r=0.443
+level  -11.29 dBFS average, dynamic range 1.45 dB   measured
+
+sections — inferred change points (confidence 0.0), NOT verse/chorus labels; profiles measured:
+  #  span          loud     change  bright  activity  pitches
+  1   0:00–0:08    -11.2dB     —      517   0.13     D E G
+
+timeline — 2 s per row, measured; bar = loudness relative to this track (-23..-11 dBFS)
+   time  loudness            bright  low/mid/high    act  pitches
+   0:00  ##########  -11.3    534  0.00/1.00/0.00  0.11  E F G
+   0:02  ##########  -11.3    534  0.00/1.00/0.00  0.16  D E F
+   0:04  ##########  -11.3    438  0.02/0.98/0.00  0.17  C E D
+   0:06  ##########  -11.2    463  0.00/1.00/0.00  0.07  D E A
+
+not captured: timbre nuance; vocal expression; production intent; meter; chords; section labels; lyrics; key ambiguity; tempo ambiguity
+note by Ada (interpretation, not measured): Synthetic ground-truth phrase, hand-encoded from the score

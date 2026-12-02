@@ -12,6 +12,7 @@ from typing import List, Optional
 from ..model import Document
 
 BAR_WIDTH = 10
+MIN_SPAN_DB = 12.0
 
 
 def _mmss(t: float) -> str:
@@ -82,6 +83,8 @@ def document_to_text(doc: Document) -> str:
         loud = c["loud_dbfs"].value
         audible = [v for v in loud if v > -80]
         lo, hi = (min(audible), max(audible)) if audible else (-80.0, 0.0)
+        # at least a 12 dB scale: a 0.1 dB wobble must not swing the bar empty-to-full
+        lo = min(lo, hi - MIN_SPAN_DB)
         lines.append("")
         lines.append(f"timeline — {tl['step_s']:g} s per row, measured; bar = loudness relative "
                      f"to this track ({lo:.0f}..{hi:.0f} dBFS)")

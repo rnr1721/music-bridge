@@ -1,0 +1,46 @@
+music-bridge 0.2.0 · synth_song.wav · 1:00 · sha256 dcad3629669f
+title: verse / chorus / verse (synth)   (caller-provided, unverified)
+tempo  ~119.8 BPM   inferred, confidence 0.94; other periodicities: 80.0, 60.0, 47.8
+key    E minor   inferred, confidence 0.88; next: G major r=0.695, B minor r=0.595
+level  -20.08 dBFS average, dynamic range 14.33 dB   measured
+
+sections — inferred change points (confidence 0.95), NOT verse/chorus labels; profiles measured:
+  #  span          loud     change  bright  activity  pitches
+  1   0:00–0:20    -28.4dB     —      260   0.00     B G E
+  2   0:20–0:40    -15.7dB  +12.7dB    414   0.27     B G D
+  3   0:40–1:00    -28.4dB  -12.7dB    260   0.00     B G E
+
+timeline — 2 s per row, measured; bar = loudness relative to this track (-28..-16 dBFS)
+   time  loudness            bright  low/mid/high    act  pitches
+   0:00  ..........  -28.4    260  0.88/0.12/0.00  0.00  B G E
+   0:02  ..........  -28.4    260  0.88/0.12/0.00  0.00  B G E
+   0:04  ..........  -28.4    260  0.88/0.12/0.00  0.00  B G E
+   0:06  ..........  -28.4    260  0.88/0.12/0.00  0.00  B G E
+   0:08  ..........  -28.4    260  0.88/0.12/0.00  0.00  B G E
+   0:10  ..........  -28.4    260  0.88/0.12/0.00  0.00  B G E
+   0:12  ..........  -28.4    260  0.88/0.12/0.00  0.00  B G E
+   0:14  ..........  -28.4    260  0.88/0.12/0.00  0.00  B G E
+   0:16  ..........  -28.4    260  0.88/0.12/0.00  0.00  B G E
+   0:18  ..........  -28.4    260  0.88/0.12/0.00  0.00  B G E
+   0:20  ##########  -15.7    414  0.31/0.68/0.01  0.27  B G D
+   0:22  ##########  -15.7    414  0.31/0.67/0.02  0.28  B G D
+   0:24  ##########  -15.7    414  0.31/0.68/0.01  0.26  B G D
+   0:26  ##########  -15.7    414  0.31/0.68/0.01  0.27  B G D
+   0:28  ##########  -15.7    414  0.31/0.67/0.02  0.28  B G D
+   0:30  ##########  -15.7    414  0.31/0.68/0.01  0.26  B G D
+   0:32  ##########  -15.7    414  0.31/0.67/0.02  0.27  B G D
+   0:34  ##########  -15.7    414  0.31/0.67/0.01  0.27  B G D
+   0:36  ##########  -15.7    414  0.31/0.68/0.02  0.27  B G D
+   0:38  ##########  -15.7    414  0.31/0.67/0.01  0.25  B G D
+   0:40  ..........  -28.4    260  0.88/0.12/0.00  0.00  B G E
+   0:42  ..........  -28.4    260  0.88/0.12/0.00  0.00  B G E
+   0:44  ..........  -28.4    260  0.88/0.12/0.00  0.00  B G E
+   0:46  ..........  -28.4    260  0.88/0.12/0.00  0.00  B G E
+   0:48  ..........  -28.4    260  0.88/0.12/0.00  0.00  B G E
+   0:50  ..........  -28.4    260  0.88/0.12/0.00  0.00  B G E
+   0:52  ..........  -28.4    260  0.88/0.12/0.00  0.00  B G E
+   0:54  ..........  -28.4    260  0.88/0.12/0.00  0.00  B G E
+   0:56  ..........  -28.4    260  0.88/0.12/0.00  0.00  B G E
+   0:58  ..........  -28.4    260  0.88/0.12/0.00  0.00  B G E
+
+not captured: timbre nuance; vocal expression; production intent; meter; chords; section labels; lyrics; key ambiguity; tempo ambiguity
