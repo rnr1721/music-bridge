@@ -21,6 +21,7 @@ from .chroma import PITCH_NAMES
 
 NICE_STEPS = (2.0, 3.0, 4.0, 5.0, 6.0, 8.0, 10.0, 15.0, 20.0, 30.0)
 MAX_ROWS = 48
+SILENT_DBFS = -50.0  # below this a window is treated as having no content
 
 
 def choose_step(duration_s: float, max_rows: int = MAX_ROWS) -> float:
@@ -76,7 +77,7 @@ def timeline(frames: Dict, chroma: Dict, duration_s: float, step: float) -> Dict
         )
         ca, cb = int(t0 / ch_hop), max(int(t0 / ch_hop) + 1, int(math.ceil(t1 / ch_hop)))
         cvec = ch[min(ca, len(ch) - 1):min(cb, len(ch))].mean(axis=0) if len(ch) else np.zeros(12)
-        cols["pitches"].append(_top_pitches(cvec) if power > 1e-8 else [])
+        cols["pitches"].append(_top_pitches(cvec) if _db(power) >= SILENT_DBFS else [])
 
     m = f"mean over {step:g} s windows of the measured frame layer"
     return {
@@ -92,7 +93,8 @@ def timeline(frames: Dict, chroma: Dict, duration_s: float, step: float) -> Dict
             "activity": Claim(cols["activity"], "measured",
                               m + "; onset strength relative to the track's 95th percentile (0..1)", 1.0),
             "pitches": Claim(cols["pitches"], "measured",
-                             "three strongest pitch classes of the mean chroma over the window", 1.0),
+                             f"three strongest pitch classes of the mean chroma over the window; "
+                             f"suppressed below {SILENT_DBFS:.0f} dBFS", 1.0),
         },
     }
 
@@ -177,6 +179,61 @@ def sections(frames: Dict, chroma: Dict, duration_s: float, res: float = 1.0) ->
     return Claim(out, "inferred", method + "; confidence = mean boundary strength", min(conf, 0.95))
 
 
+
+def _trajectory(frames: Dict, chroma: Dict, start_s: float, end_s: float):
+    """How a span travels from its first third to its last third.
+
+    Each component keeps its own physical unit; there is deliberately no
+    single verdict:
+      db       loudness travel, dB (mean power of each third)
+      octaves  brightness travel, octaves of the spectral centroid
+      activity onset-strength travel, same 0..1 scale as section activity
+      harmony  1 - cos(mean chroma) between the thirds; 0 = same pitch content,
+               null when either third is effectively silent (per-frame chroma
+               is normalised, so silence has no pitch content to compare)
+    """
+    hop = frames["hop_s"]
+    rms = np.asarray(frames["rms"])
+    cen = np.asarray(frames["centroid_hz"])
+    onset = np.asarray(frames["onset"])
+    ch = np.asarray(chroma["chroma"])
+    ch_hop = chroma["hop_s"]
+
+    a = min(int(start_s / hop), len(rms) - 1)
+    b = max(a + 1, min(int(end_s / hop), len(rms)))
+    if b - a < 6:
+        return None
+    k = max(1, (b - a) // 3)
+    left, right = rms[a:a + k], rms[b - k:b]
+    # Same normalisation as section activity: onset strength relative to its
+    # own p95, so a delta of 0.2 means a fifth of the loudest onset rate.
+    ref = float(np.percentile(onset, 95)) if onset.size else 0.0
+
+    def loud(x):
+        return 10.0 * np.log10(np.mean(x ** 2) + 1e-12)
+
+    out = {
+        "db": round(float(loud(right) - loud(left)), 1),
+        "octaves": round(float(np.log2(np.mean(cen[b - k:b]) + 1.0)
+                               - np.log2(np.mean(cen[a:a + k]) + 1.0)), 2),
+        "activity": (round(float((np.mean(onset[b - k:b])
+                                  - np.mean(onset[a:a + k])) / ref), 3)
+                     if ref > 0 else 0.0),
+        "harmony": None,
+    }
+
+    ca = min(int(start_s / ch_hop), max(len(ch) - 1, 0))
+    cb = max(ca + 1, min(int(end_s / ch_hop), len(ch)))
+    if len(ch) and cb - ca >= 6 and min(loud(left), loud(right)) > SILENT_DBFS:
+        ck = max(1, (cb - ca) // 3)
+        vl = ch[ca:ca + ck].mean(axis=0)
+        vr = ch[cb - ck:cb].mean(axis=0)
+        nl, nr = float(np.linalg.norm(vl)), float(np.linalg.norm(vr))
+        if nl > 1e-9 and nr > 1e-9:
+            out["harmony"] = round(float(1.0 - (vl @ vr) / (nl * nr)), 3)
+    return out
+
+
 def describe_sections(sec_claim: Claim, frames: Dict, chroma: Dict) -> Claim:
     """Measured profile of each inferred section."""
     hop = frames["hop_s"]
@@ -196,17 +253,30 @@ def describe_sections(sec_claim: Claim, frames: Dict, chroma: Dict) -> Claim:
         cb = max(ca + 1, min(int(s["end"] / ch_hop), len(ch)))
         db = _db(float(np.mean(rms[a:b] ** 2)))
         voiced = rms[a:b] > 1e-4
+        activity = (round(float(np.clip(np.mean(onset[a:b]) / ref, 0, 1)), 2)
+                    if ref > 0 else 0.0)
+        # Per-frame chroma is normalised, so a silent span still yields a
+        # confident-looking pitch set. Say nothing rather than say nonsense.
+        silent = db < SILENT_DBFS
         rows.append({
             "start": s["start"],
             "end": s["end"],
             "loud_dbfs": db,
             "delta_db": None if prev_db is None else round(db - prev_db, 1),
-            "bright_hz": int(round(float(np.median(cen[a:b][voiced])))) if voiced.any() else 0,
-            "activity": round(float(np.clip(np.mean(onset[a:b]) / ref, 0, 1)), 2) if ref > 0 else 0.0,
-            "pitches": _top_pitches(ch[ca:cb].mean(axis=0)) if len(ch) else [],
+            "bright_hz": (int(round(float(np.median(cen[a:b][voiced]))))
+                          if voiced.any() else 0),
+            "activity": activity,
+            "pitches": ([] if (silent or not len(ch))
+                        else _top_pitches(ch[ca:cb].mean(axis=0))),
+            "silent": silent,
+            "trajectory": _trajectory(frames, chroma, s["start"], s["end"]),
         })
         prev_db = db
 
     return Claim(rows, "measured",
-                 "per-section aggregates of the measured frame layer "
-                 "(section bounds themselves are inferred, see structure.sections)", 1.0)
+                 "per-section aggregates of the measured frame layer; pitches "
+                 f"are suppressed below {SILENT_DBFS:.0f} dBFS, where normalised "
+                 "chroma would report pitch without content; trajectory compares "
+                 "the first and last third of each span in physical units "
+                 "(section bounds themselves are inferred, see "
+                 "structure.sections)", 1.0)

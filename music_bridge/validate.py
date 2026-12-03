@@ -20,7 +20,10 @@ import numpy as np
 from .analyze.basics import global_features
 from .analyze.chroma import BASS_BAND, BASS_N_FFT, chroma_features, estimate_key
 from .analyze.tempo import estimate_tempo
+from .analyze.frames import frame_features
+from .analyze.summary import describe_sections
 from .decode import decode
+from .model import Claim
 from .pipeline import analyze
 
 SR = 22050
@@ -290,6 +293,24 @@ def run_checks(verbose: bool = True) -> bool:
                         f"{gp['dynamic_range_db']:.1f} dB gated "
                         f"({gp['silent_frames']}/{gp['frame_count']} frames), "
                         f"{ungated:.1f} dB ungated", ok))
+
+        # near-silence must say nothing: a quiet tail yields no pitches
+        tone = np.sin(2 * np.pi * 440.0 * np.arange(int(2.0 * SR)) / SR)
+        mix = np.concatenate([0.4 * tone, 1e-4 * tone])
+        fr = frame_features(mix, SR)
+        ch = chroma_features(mix, SR)
+        split = Claim([{"start": 0.0, "end": 2.0}, {"start": 2.0, "end": 4.0}],
+                      "inferred", "synthetic two-part split", 1.0)
+        rows = describe_sections(split, fr, ch).value
+        heard, unheard = rows[0], rows[1]
+        ok = (bool(heard["pitches"]) and heard["silent"] is False
+              and unheard["silent"] is True and unheard["pitches"] == []
+              and isinstance(heard.get("trajectory"), dict))
+        results.append(("section gate",
+                        f"loud {heard['loud_dbfs']:.0f} dB -> "
+                        f"{len(heard['pitches'])} pitches; quiet "
+                        f"{unheard['loud_dbfs']:.0f} dB -> "
+                        f"{len(unheard['pitches'])} pitches", ok))
 
         for name, detail, ok in results:
             print(f"{'PASS' if ok else 'FAIL'}  {name:15s} {detail}")
