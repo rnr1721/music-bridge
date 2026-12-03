@@ -1,7 +1,9 @@
-music-bridge 0.2.0 · synth_song.wav · 1:00 · sha256 dcad3629669f
+music-bridge 1.0.1 · synth_song.wav · 1:00 · sha256 dcad3629669f
 title: verse / chorus / verse (synth)   (caller-provided, unverified)
 tempo  ~119.8 BPM   inferred, confidence 0.94; other periodicities: 80.0, 60.0, 47.8
-key    E minor   inferred, confidence 0.88; next: G major r=0.695, B minor r=0.595
+key    E minor   inferred, confidence 0.88
+       pair: E minor r=0.827 vs G major r=0.695 (margin 0.132)
+       then: B minor r=0.595
 level  -20.08 dBFS average, dynamic range 14.33 dB   measured
 
 sections — inferred change points (confidence 0.95), NOT verse/chorus labels; profiles measured:

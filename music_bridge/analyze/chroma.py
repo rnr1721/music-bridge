@@ -112,7 +112,9 @@ def estimate_key(chroma_frames: np.ndarray,
     return Claim(
         f"{PITCH_NAMES[best[1]]} {best[2]}",
         "inferred",
-        method + "; confidence = (r1 - r2) / 0.15",
+        f"{method}; confidence = (r1 - r2) / 0.15 with "
+        f"r1={best[0]:.3f} ({PITCH_NAMES[best[1]]} {best[2]}), "
+        f"r2={second[0]:.3f} ({PITCH_NAMES[second[1]]} {second[2]})",
         round(confidence, 2),
     )
 

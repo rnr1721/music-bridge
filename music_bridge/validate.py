@@ -9,6 +9,7 @@ analysis chain: python -m music_bridge validate
 compact output.
 """
 from __future__ import annotations
+import re
 
 import tempfile
 import wave
@@ -249,6 +250,16 @@ def run_checks(verbose: bool = True) -> bool:
         text = document_to_text(doc)
         ok = len(text.encode("utf-8")) < 8000 and "NOT verse/chorus" in text
         results.append(("listen text", f"{len(text.encode('utf-8'))} bytes for 60 s", ok))
+
+        m = re.search(r"pair: (\S+ \S+) r=([\d.]+) vs (\S+ \S+) r=([\d.]+) "
+                      r"\(margin ([\d.]+)\)", text)
+        conf = doc.structure["key"].confidence
+        ok = (m is not None and float(m.group(2)) > float(m.group(4))
+              and abs(float(m.group(5)) - conf * 0.15) < 0.002)
+        results.append(("key pair line",
+                        f"{m.group(1)} {m.group(2)} vs {m.group(3)} {m.group(4)}, "
+                        f"margin {m.group(5)} == conf {conf} * 0.15" if m else
+                        "pair line missing", ok))
 
         d = doc.to_dict()
         ok = "signal" not in d and "/" not in d["work"]["source"]["name"]

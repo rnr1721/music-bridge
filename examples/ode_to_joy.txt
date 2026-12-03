@@ -1,7 +1,9 @@
-music-bridge 0.2.0 · ode_to_joy.wav · 0:08 · sha256 1ab59a0758d9
+music-bridge 1.0.1 · ode_to_joy.wav · 0:08 · sha256 1ab59a0758d9
 title: Ode to Joy (synth)   (caller-provided, unverified)
 tempo  ~119.8 BPM   inferred, confidence 0.95; other periodicities: 60.0
-key    E minor   inferred, confidence 0.35; next: D minor r=0.47, G major r=0.443
+key    E minor   inferred, confidence 0.35
+       pair: E minor r=0.523 vs D minor r=0.47 (margin 0.053)
+       then: G major r=0.443
 level  -11.29 dBFS average, dynamic range 1.45 dB   measured
 
 sections — inferred change points (confidence 0.0), NOT verse/chorus labels; profiles measured:

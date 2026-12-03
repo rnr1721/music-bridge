@@ -2,7 +2,7 @@
   "schema": "music-bridge/0.2",
   "generator": {
     "tool": "music-bridge",
-    "version": "0.2.0"
+    "version": "1.0.1"
   },
   "work": {
     "title": {
@@ -173,7 +173,7 @@
     "key": {
       "value": "E minor",
       "level": "inferred",
-      "method": "Krumhansl-Kessler profile correlation over mean chroma combined with bass-band chroma (55-330 Hz); confidence = (r1 - r2) / 0.15",
+      "method": "Krumhansl-Kessler profile correlation over mean chroma combined with bass-band chroma (55-330 Hz); confidence = (r1 - r2) / 0.15 with r1=0.523 (E minor), r2=0.470 (D minor)",
       "confidence": 0.35
     },
     "key_candidates": {

@@ -53,10 +53,17 @@ def document_to_text(doc: Document) -> str:
                  + (f"; other periodicities: {alt}" if alt else ""))
 
     key, kc = st["key"], st.get("key_candidates")
-    nxt = ""
-    if kc is not None and kc.value:
-        nxt = "; next: " + ", ".join(f"{c['key']} r={c['r']}" for c in kc.value[1:])
-    lines.append(f"key    {key.value}   inferred, confidence {key.confidence}{nxt}")
+    lines.append(f"key    {key.value}   inferred, confidence {key.confidence}")
+    if kc is not None and len(kc.value) >= 2:
+        top, second = kc.value[0], kc.value[1]
+        # confidence 0.35 = margin 0.053: below it the top two readings
+        # are not separable in practice, so name them as a pair.
+        verdict = "  — undecided, read as a pair" if key.confidence < 0.35 else ""
+        lines.append(f"       pair: {top['key']} r={top['r']} vs {second['key']} "
+                     f"r={second['r']} (margin {top['r'] - second['r']:.3f}){verdict}")
+        rest = ", ".join(f"{c['key']} r={c['r']}" for c in kc.value[2:])
+        if rest:
+            lines.append(f"       then: {rest}")
 
     g = sm.get("global") or {}
     if g:
