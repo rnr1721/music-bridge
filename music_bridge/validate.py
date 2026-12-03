@@ -146,6 +146,24 @@ def synth_song() -> np.ndarray:
     return song / max(1.0, float(np.max(np.abs(song))) * 1.1)
 
 
+def synth_build() -> np.ndarray:
+    """Quiet (40 s) -> steady 24 dB rise (100 s) -> loud (40 s).
+
+    Ground truth: one sustained build from 40 s to 140 s with no sharp
+    boundary inside it — change points alone cannot see it.
+    """
+    total = 180.0
+    t = np.arange(int(total * SR)) / SR
+    db = np.full_like(t, -36.0)
+    ramp = (t >= 40.0) & (t < 140.0)
+    db[ramp] = -36.0 + 24.0 * (t[ramp] - 40.0) / 100.0
+    db[t >= 140.0] = -12.0
+    carrier = (np.sin(2 * np.pi * 220.00 * t)
+               + np.sin(2 * np.pi * 277.18 * t)
+               + np.sin(2 * np.pi * 329.63 * t)) / 3.0
+    return (10.0 ** (db / 20.0)) * carrier
+
+
 def _write_wav_rate(samples: np.ndarray, path: str, rate: int) -> None:
     with wave.open(path, "wb") as w:
         w.setnchannels(1)
@@ -268,6 +286,25 @@ def run_checks(verbose: bool = True) -> bool:
         d = doc.to_dict()
         ok = "signal" not in d and "/" not in d["work"]["source"]["name"]
         results.append(("compact doc", "no signal layer by default, no absolute path", ok))
+
+        # 0.2: a long build is a development, not a boundary
+        p = Path(td) / "build.wav"
+        _write_wav(synth_build(), str(p))
+        bdoc = analyze(str(p))
+        dev = bdoc.structure["developments"].value
+        bounds = [s["start"] for s in bdoc.structure["sections"].value[1:]]
+        if dev:
+            d0 = dev[0]
+            ok = (len(dev) == 1 and abs(d0["start"] - 40.0) <= 10.0
+                  and abs(d0["end"] - 140.0) <= 10.0
+                  and d0["direction"] == "rise" and d0["delta_db"] >= 18.0)
+            detail = (f"40-140 s +24 dB ramp -> development {d0['start']:.0f}-"
+                      f"{d0['end']:.0f} s, {d0['delta_db']:+.1f} dB, r² {d0['r2']:.2f}; "
+                      f"section boundaries {bounds}")
+        else:
+            ok = False
+            detail = f"40-140 s +24 dB ramp -> no development; boundaries {bounds}"
+        results.append(("sustained build", detail, ok))
 
     if verbose:
         # dynamic range must describe the music, not the file's padding:

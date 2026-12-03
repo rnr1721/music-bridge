@@ -252,7 +252,7 @@
             ]
           ],
           "level": "measured",
-          "method": "three strongest pitch classes of the mean chroma over the window",
+          "method": "three strongest pitch classes of the mean chroma over the window; suppressed below -50 dBFS",
           "confidence": 1.0
         }
       }
@@ -270,7 +270,14 @@
             "B",
             "G",
             "E"
-          ]
+          ],
+          "silent": false,
+          "trajectory": {
+            "db": -0.0,
+            "octaves": 0.0,
+            "activity": -0.0,
+            "harmony": 0.0
+          }
         },
         {
           "start": 20.0,
@@ -283,7 +290,14 @@
             "B",
             "G",
             "D"
-          ]
+          ],
+          "silent": false,
+          "trajectory": {
+            "db": -0.1,
+            "octaves": -0.02,
+            "activity": -0.009,
+            "harmony": 0.0
+          }
         },
         {
           "start": 40.0,
@@ -296,11 +310,18 @@
             "B",
             "G",
             "E"
-          ]
+          ],
+          "silent": false,
+          "trajectory": {
+            "db": -0.0,
+            "octaves": 0.0,
+            "activity": -0.001,
+            "harmony": 0.0
+          }
         }
       ],
       "level": "measured",
-      "method": "per-section aggregates of the measured frame layer (section bounds themselves are inferred, see structure.sections)",
+      "method": "per-section aggregates of the measured frame layer; pitches are suppressed below -50 dBFS, where normalised chroma would report pitch without content; trajectory compares the first and last third of each span in physical units (section bounds themselves are inferred, see structure.sections)",
       "confidence": 1.0
     }
   },
@@ -380,6 +401,12 @@
       "level": "inferred",
       "method": "Foote checkerboard novelty on a cosine self-similarity matrix of 1 s feature vectors (loudness, brightness, bands, activity, chroma); peaks >= 6 s apart above mean + 0.5 sd. Boundaries mark changes, not verse/chorus labels.; confidence = mean boundary strength",
       "confidence": 0.95
+    },
+    "developments": {
+      "value": [],
+      "level": "inferred",
+      "method": "per-second loudness (dB, floored at -80), 3 s moving average, contour simplified by Ramer-Douglas-Peucker with 3 dB vertical tolerance; runs >= 20 s travelling >= 6 dB; direction and travel measured on the smoothed contour, r² of a linear fit says how steady the motion is. A development is a span that travels, not a boundary — see structure.sections for change points.",
+      "confidence": 0.0
     },
     "meter": null,
     "chords": []

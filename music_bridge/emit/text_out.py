@@ -84,6 +84,16 @@ def document_to_text(doc: Document) -> str:
                 f"{s['activity']:.2f}     {' '.join(s['pitches'])}"
             )
 
+    dev = st.get("developments")
+    if dev is not None and dev.value:
+        lines.append("")
+        lines.append("developments — inferred sustained motion, NOT boundaries "
+                     "(r² = how steadily the span travels):")
+        for d in dev.value:
+            lines.append(f"  {_mmss(d['start']):>5}–{_mmss(d['end']):<5}  "
+                         f"{d['direction']} {d['delta_db']:+5.1f} dB  "
+                         f"({d['rate_db_min']:+.1f} dB/min, r² {d['r2']:.2f})")
+
     tl = sm.get("timeline")
     if tl is not None:
         c = tl["columns"]

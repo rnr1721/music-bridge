@@ -9,7 +9,7 @@ from pathlib import Path
 
 from music_bridge.emit import document_to_text, write_json, write_svg
 from music_bridge.pipeline import analyze
-from music_bridge.validate import _write_wav, synth_ode, synth_song
+from music_bridge.validate import _write_wav, synth_build, synth_ode, synth_song
 
 HERE = Path(__file__).resolve().parent
 
@@ -27,4 +27,13 @@ write_json(doc, str(HERE / "synth_song.json"))
 write_svg(doc, str(HERE / "synth_song.svg"))
 (HERE / "synth_song.txt").write_text(document_to_text(doc), encoding="utf-8")
 song.unlink()
+
+build = HERE / "synth_build.wav"
+_write_wav(synth_build(), str(build))
+doc = analyze(str(build), title="quiet / +24 dB build / loud (synth)",
+              note="Ground truth: one sustained build 40-140 s, no boundary inside")
+write_json(doc, str(HERE / "synth_build.json"))
+write_svg(doc, str(HERE / "synth_build.svg"))
+(HERE / "synth_build.txt").write_text(document_to_text(doc), encoding="utf-8")
+build.unlink()
 print("examples regenerated")

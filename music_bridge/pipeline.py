@@ -14,7 +14,8 @@ from .analyze.basics import global_features
 from .analyze.chroma import (BASS_BAND, BASS_N_FFT, PITCH_NAMES, chroma_features,
                              estimate_key, key_candidates)
 from .analyze.frames import frame_features
-from .analyze.summary import choose_step, describe_sections, sections, timeline
+from .analyze.summary import (choose_step, describe_sections, developments,
+                              sections, timeline)
 from .analyze.tempo import estimate_tempo
 from .decode import decode
 from .model import Claim, Document
@@ -66,6 +67,7 @@ def analyze(path: str, title: Optional[str] = None, artist: Optional[str] = None
 
     duration = audio.duration_s
     sec = sections(frames, chroma, duration)
+    dev = developments(frames, chroma, duration)
     summary = {
         "global": None,  # filled below from the signal layer
         "timeline": timeline(frames, chroma, duration, step or choose_step(duration)),
@@ -167,6 +169,7 @@ def analyze(path: str, title: Optional[str] = None, artist: Optional[str] = None
         "key": key,
         "key_candidates": keys,
         "sections": sec,
+        "developments": dev,
         "meter": None,
         "chords": [],
     }

@@ -5,9 +5,13 @@ timeline  — the signal layer aggregated into a few dozen rows (measured:
 sections  — boundaries where loudness, timbre and harmony change together
             (inferred: Foote checkerboard novelty over a self-similarity
             matrix). These are change points, not "verse" / "chorus" labels.
+developments — spans of sustained directional motion in loudness (inferred:
+            the contour simplified to straight runs). A long build has no
+            boundary inside it, so change points cannot report it; a
+            development says "this span travels", not "something happens here".
 
-Both exist so an agent can read the shape of a whole song in a few
-kilobytes instead of a megabyte of frames.
+These views exist so an agent can read the shape of a whole song in a
+few kilobytes instead of a megabyte of frames.
 """
 from __future__ import annotations
 
@@ -280,3 +284,114 @@ def describe_sections(sec_claim: Claim, frames: Dict, chroma: Dict) -> Claim:
                  "the first and last third of each span in physical units "
                  "(section bounds themselves are inferred, see "
                  "structure.sections)", 1.0)
+
+
+DEVELOPMENT_MIN_SPAN = 20.0      # seconds; shorter motions are not "sustained"
+DEVELOPMENT_MIN_DB = 6.0         # total travel below which a run is wobble
+DEVELOPMENT_TOLERANCE_DB = 3.0   # how far the contour may stray from a straight run
+DEVELOPMENT_SMOOTH_S = 3.0       # moving average over per-second loudness
+DEVELOPMENT_FLOOR_DBFS = -80.0   # digital silence has no loudness to travel
+
+
+def _per_second_db(frames: Dict, duration_s: float) -> np.ndarray:
+    """One loudness value per second, floored where the file is silent."""
+    hop = frames["hop_s"]
+    rms = np.asarray(frames["rms"])
+    n = max(1, int(round(duration_s)))
+    out = np.empty(n)
+    for i in range(n):
+        a = min(int(i / hop), len(rms) - 1)
+        b = max(a + 1, min(int((i + 1) / hop), len(rms)))
+        out[i] = 10.0 * math.log10(float(np.mean(rms[a:b] ** 2)) + 1e-12)
+    return np.maximum(out, DEVELOPMENT_FLOOR_DBFS)
+
+
+def _moving_average(x: np.ndarray, width: int) -> np.ndarray:
+    width = max(1, min(width, len(x)))
+    if width == 1:
+        return x
+    kernel = np.ones(width) / width
+    left, right = width // 2, width - 1 - width // 2
+    padded = np.pad(x, (left, right), mode="edge")
+    return np.convolve(padded, kernel, mode="valid")
+
+
+def _straight_runs(y: np.ndarray, tol: float) -> List[int]:
+    """Indices kept by Ramer-Douglas-Peucker with vertical tolerance `tol`.
+
+    Every dropped point lies within `tol` of the chord between two kept
+    points, so each kept pair is a straight run of the contour and the
+    tolerance is readable in the same unit as the data (dB).
+    """
+    n = len(y)
+    keep = np.zeros(n, dtype=bool)
+    keep[0] = keep[-1] = True
+    stack = [(0, n - 1)]
+    while stack:
+        lo, hi = stack.pop()
+        if hi <= lo + 1:
+            continue
+        idx = np.arange(lo + 1, hi)
+        chord = y[lo] + (y[hi] - y[lo]) * (idx - lo) / (hi - lo)
+        dist = np.abs(y[idx] - chord)
+        k = int(np.argmax(dist))
+        if dist[k] > tol:
+            j = lo + 1 + k
+            keep[j] = True
+            stack.append((lo, j))
+            stack.append((j, hi))
+    return [int(i) for i in np.flatnonzero(keep)]
+
+
+def _linear_r2(y: np.ndarray) -> float:
+    x = np.arange(len(y), dtype=np.float64)
+    a = np.stack([x, np.ones_like(x)], axis=1)
+    coef, *_ = np.linalg.lstsq(a, y, rcond=None)
+    pred = a @ coef
+    ss_res = float(np.sum((y - pred) ** 2))
+    ss_tot = float(np.sum((y - np.mean(y)) ** 2))
+    return 1.0 if ss_tot <= 1e-9 else 1.0 - ss_res / ss_tot
+
+
+def developments(frames: Dict, chroma: Dict, duration_s: float) -> Claim:
+    """Sustained directional motion — what change points cannot say.
+
+    A long build has no boundary inside it: every short window looks like
+    its neighbours, so Foote novelty stays flat and `sections` returns one
+    block. Here the loudness contour itself is simplified to straight runs
+    (Ramer-Douglas-Peucker, 3 dB tolerance); a run longer than 20 s that
+    travels more than 6 dB is reported as a development with its direction,
+    travel and how steadily it moves (r² of a linear fit).
+    """
+    method = ("per-second loudness (dB, floored at -80), 3 s moving average, "
+              "contour simplified by Ramer-Douglas-Peucker with 3 dB vertical "
+              "tolerance; runs >= 20 s travelling >= 6 dB; direction and travel "
+              "measured on the smoothed contour, r² of a linear fit says how "
+              "steady the motion is. A development is a span that travels, "
+              "not a boundary — see structure.sections for change points.")
+
+    if duration_s < DEVELOPMENT_MIN_SPAN + 5.0:
+        return Claim([], "inferred", method, 0.0)
+
+    loud = _per_second_db(frames, duration_s)
+    y = _moving_average(loud, int(round(DEVELOPMENT_SMOOTH_S)))
+    knots = _straight_runs(y, DEVELOPMENT_TOLERANCE_DB)
+
+    rows = []
+    for a, b in zip(knots, knots[1:]):
+        span = float(b - a)
+        delta = float(y[b] - y[a])
+        if span < DEVELOPMENT_MIN_SPAN or abs(delta) < DEVELOPMENT_MIN_DB:
+            continue
+        rows.append({
+            "start": round(float(a), 1),
+            "end": round(float(b), 1),
+            "direction": "rise" if delta > 0 else "fall",
+            "delta_db": round(delta, 1),
+            "rate_db_min": round(delta / (span / 60.0), 2),
+            "r2": round(max(0.0, min(1.0, _linear_r2(y[a:b + 1]))), 2),
+            "trajectory": _trajectory(frames, chroma, float(a), float(b)),
+        })
+
+    conf = (round(float(np.mean([r["r2"] for r in rows])), 2) if rows else 0.0)
+    return Claim(rows, "inferred", method, min(conf, 0.95))
