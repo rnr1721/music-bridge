@@ -151,7 +151,9 @@ def analyze(path: str, title: Optional[str] = None, artist: Optional[str] = None
                               "20*log10(global RMS), full scale = 1.0", 1.0),
             "dynamic_range_db": Claim(
                 round(basics["dynamic_range_db"], 2), "measured",
-                "95th minus 10th percentile of per-frame RMS, in dB", 1.0,
+                f"95th minus 10th percentile of per-frame RMS in dB; "
+                f"{basics['silent_frames']} of {basics['frame_count']} "
+                f"frames below -80 dBFS excluded", 1.0,
             ),
         },
     }

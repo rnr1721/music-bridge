@@ -17,6 +17,7 @@ from pathlib import Path
 
 import numpy as np
 
+from .analyze.basics import global_features
 from .analyze.chroma import BASS_BAND, BASS_N_FFT, chroma_features, estimate_key
 from .analyze.tempo import estimate_tempo
 from .decode import decode
@@ -266,8 +267,33 @@ def run_checks(verbose: bool = True) -> bool:
         results.append(("compact doc", "no signal layer by default, no absolute path", ok))
 
     if verbose:
+        # dynamic range must describe the music, not the file's padding:
+        # 3 s of digital silence at head and tail must not change DR
+        hop = int(SR * 0.1)
+        core = synth_song()  # has real verse/chorus dynamics
+
+        def _frames(x):
+            n = len(x) // hop
+            return np.sqrt(np.mean(x[: n * hop].reshape(n, hop) ** 2, axis=1))
+
+        pad = np.zeros(SR * 3)
+        padded = np.concatenate([pad, core, pad])
+        dr_core = global_features(core, _frames(core))["dynamic_range_db"]
+        gp = global_features(padded, _frames(padded))
+        fp_db = 20 * np.log10(_frames(padded) + 1e-9)
+        ungated = float(np.percentile(fp_db, 95) - np.percentile(fp_db, 10))
+        ok = (abs(gp["dynamic_range_db"] - dr_core) <= 1.0
+              and gp["silent_frames"] > 0
+              and ungated > dr_core + 2.0)  # gate changes the number
+        results.append(("dr vs silence",
+                        f"music {dr_core:.1f} dB; padded reads "
+                        f"{gp['dynamic_range_db']:.1f} dB gated "
+                        f"({gp['silent_frames']}/{gp['frame_count']} frames), "
+                        f"{ungated:.1f} dB ungated", ok))
+
         for name, detail, ok in results:
             print(f"{'PASS' if ok else 'FAIL'}  {name:15s} {detail}")
+
     return all(ok for _, _, ok in results)
 
 
