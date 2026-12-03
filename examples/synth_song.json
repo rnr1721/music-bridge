@@ -48,7 +48,7 @@
       "dynamic_range_db": {
         "value": 14.33,
         "level": "measured",
-        "method": "95th minus 10th percentile of per-frame RMS, in dB",
+        "method": "95th minus 10th percentile of per-frame RMS in dB; 0 of 600 frames below -80 dBFS excluded",
         "confidence": 1.0
       }
     },
