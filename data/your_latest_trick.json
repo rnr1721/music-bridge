@@ -1,0 +1,1534 @@
+{
+ "schema": "music-bridge/0.2",
+ "generator": {
+  "tool": "music-bridge",
+  "version": "1.1.0"
+ },
+ "work": {
+  "title": {
+   "value": "Your Latest Trick",
+   "level": "guessed",
+   "method": "caller-provided title; not verified against any catalogue",
+   "confidence": 0.5
+  },
+  "artist": {
+   "value": "Dire Straits",
+   "level": "guessed",
+   "method": "caller-provided artist; not verified against any catalogue",
+   "confidence": 0.5
+  },
+  "album": {
+   "value": "Brothers in Arms",
+   "level": "guessed",
+   "method": "caller-provided album; not verified against any catalogue",
+   "confidence": 0.5
+  },
+  "year": {
+   "value": 1985,
+   "level": "guessed",
+   "method": "caller-provided year; not verified against any catalogue",
+   "confidence": 0.5
+  },
+  "duration_s": {
+   "value": 393.927,
+   "level": "measured",
+   "method": "decoded sample count / sample rate (ffmpeg backend)",
+   "confidence": 1.0
+  },
+  "source": {
+   "kind": "file",
+   "name": "Dire Straits - Your Latest Trick.mp3",
+   "sha256": "0c9410902f6a455eeccb95ce9ff3dcecb8b5e22128aaf64d6418b3476af775d0",
+   "sample_rate": 22050,
+   "channels": 1,
+   "source_sample_rate": 44100,
+   "source_channels": 2,
+   "backend": "ffmpeg"
+  }
+ },
+ "summary": {
+  "global": {
+   "rms": {
+    "value": 0.163251,
+    "level": "measured",
+    "method": "global RMS over decoded samples",
+    "confidence": 1.0
+   },
+   "rms_dbfs": {
+    "value": -15.74,
+    "level": "measured",
+    "method": "20*log10(global RMS), full scale = 1.0",
+    "confidence": 1.0
+   },
+   "dynamic_range_db": {
+    "value": 12.23,
+    "level": "measured",
+    "method": "95th minus 10th percentile of per-frame RMS in dB; 51 of 3939 frames below -80 dBFS excluded",
+    "confidence": 1.0
+   }
+  },
+  "timeline": {
+   "step_s": 10.0,
+   "rows": 40,
+   "columns": {
+    "t": {
+     "value": [
+      0.0,
+      10.0,
+      20.0,
+      30.0,
+      40.0,
+      50.0,
+      60.0,
+      70.0,
+      80.0,
+      90.0,
+      100.0,
+      110.0,
+      120.0,
+      130.0,
+      140.0,
+      150.0,
+      160.0,
+      170.0,
+      180.0,
+      190.0,
+      200.0,
+      210.0,
+      220.0,
+      230.0,
+      240.0,
+      250.0,
+      260.0,
+      270.0,
+      280.0,
+      290.0,
+      300.0,
+      310.0,
+      320.0,
+      330.0,
+      340.0,
+      350.0,
+      360.0,
+      370.0,
+      380.0,
+      390.0
+     ],
+     "level": "measured",
+     "method": "window start, seconds",
+     "confidence": 1.0
+    },
+    "loud_dbfs": {
+     "value": [
+      -21.1,
+      -22.0,
+      -19.4,
+      -18.2,
+      -18.8,
+      -18.0,
+      -19.4,
+      -19.1,
+      -16.8,
+      -15.8,
+      -13.8,
+      -15.0,
+      -14.2,
+      -14.3,
+      -14.3,
+      -16.8,
+      -14.1,
+      -13.4,
+      -13.5,
+      -14.9,
+      -14.4,
+      -15.7,
+      -15.2,
+      -13.9,
+      -13.7,
+      -13.6,
+      -14.1,
+      -14.4,
+      -15.4,
+      -15.4,
+      -15.1,
+      -15.2,
+      -15.2,
+      -14.8,
+      -15.7,
+      -15.9,
+      -20.8,
+      -32.8,
+      -51.4,
+      -120.0
+     ],
+     "level": "measured",
+     "method": "mean over 10 s windows of the measured frame layer; 10*log10(mean RMS^2), full scale = 0 dB",
+     "confidence": 1.0
+    },
+    "bright_hz": {
+     "value": [
+      1401,
+      1267,
+      1399,
+      1420,
+      1487,
+      1771,
+      1354,
+      2112,
+      2001,
+      1699,
+      1644,
+      1386,
+      1317,
+      1372,
+      1457,
+      1407,
+      1740,
+      1680,
+      1527,
+      1569,
+      1534,
+      1597,
+      1686,
+      1420,
+      1597,
+      1614,
+      1416,
+      1599,
+      1587,
+      1612,
+      1834,
+      1891,
+      1801,
+      1825,
+      1792,
+      1720,
+      1343,
+      1146,
+      1089,
+      0
+     ],
+     "level": "measured",
+     "method": "median spectral centroid over the window (non-silent frames)",
+     "confidence": 1.0
+    },
+    "low": {
+     "value": [
+      0.28,
+      0.41,
+      0.43,
+      0.59,
+      0.62,
+      0.45,
+      0.41,
+      0.21,
+      0.38,
+      0.61,
+      0.58,
+      0.6,
+      0.6,
+      0.59,
+      0.55,
+      0.65,
+      0.55,
+      0.43,
+      0.55,
+      0.58,
+      0.56,
+      0.54,
+      0.61,
+      0.53,
+      0.53,
+      0.48,
+      0.6,
+      0.49,
+      0.61,
+      0.59,
+      0.5,
+      0.57,
+      0.48,
+      0.48,
+      0.47,
+      0.48,
+      0.58,
+      0.65,
+      0.54,
+      0.0
+     ],
+     "level": "measured",
+     "method": "mean over 10 s windows of the measured frame layer; energy fraction 0-250 Hz",
+     "confidence": 1.0
+    },
+    "mid": {
+     "value": [
+      0.64,
+      0.51,
+      0.48,
+      0.36,
+      0.32,
+      0.44,
+      0.51,
+      0.65,
+      0.48,
+      0.31,
+      0.37,
+      0.36,
+      0.38,
+      0.38,
+      0.4,
+      0.3,
+      0.38,
+      0.54,
+      0.43,
+      0.38,
+      0.39,
+      0.4,
+      0.32,
+      0.44,
+      0.43,
+      0.49,
+      0.37,
+      0.45,
+      0.33,
+      0.35,
+      0.41,
+      0.34,
+      0.41,
+      0.41,
+      0.45,
+      0.45,
+      0.38,
+      0.33,
+      0.4,
+      0.0
+     ],
+     "level": "measured",
+     "method": "mean over 10 s windows of the measured frame layer; energy fraction 250-2000 Hz",
+     "confidence": 1.0
+    },
+    "high": {
+     "value": [
+      0.076,
+      0.082,
+      0.097,
+      0.057,
+      0.053,
+      0.115,
+      0.075,
+      0.137,
+      0.146,
+      0.087,
+      0.053,
+      0.034,
+      0.018,
+      0.032,
+      0.048,
+      0.048,
+      0.063,
+      0.036,
+      0.022,
+      0.037,
+      0.049,
+      0.058,
+      0.072,
+      0.032,
+      0.036,
+      0.032,
+      0.034,
+      0.057,
+      0.059,
+      0.058,
+      0.088,
+      0.082,
+      0.102,
+      0.113,
+      0.082,
+      0.067,
+      0.044,
+      0.021,
+      0.016,
+      0.0
+     ],
+     "level": "measured",
+     "method": "mean over 10 s windows of the measured frame layer; energy fraction above 2000 Hz",
+     "confidence": 1.0
+    },
+    "activity": {
+     "value": [
+      0.11,
+      0.09,
+      0.14,
+      0.14,
+      0.13,
+      0.18,
+      0.12,
+      0.24,
+      0.32,
+      0.37,
+      0.44,
+      0.34,
+      0.36,
+      0.4,
+      0.36,
+      0.25,
+      0.44,
+      0.45,
+      0.42,
+      0.41,
+      0.41,
+      0.33,
+      0.41,
+      0.44,
+      0.42,
+      0.44,
+      0.43,
+      0.39,
+      0.35,
+      0.36,
+      0.39,
+      0.4,
+      0.42,
+      0.44,
+      0.37,
+      0.34,
+      0.18,
+      0.04,
+      0.0,
+      0.0
+     ],
+     "level": "measured",
+     "method": "mean over 10 s windows of the measured frame layer; onset strength relative to the track's 95th percentile (0..1)",
+     "confidence": 1.0
+    },
+    "pitches": {
+     "value": [
+      [
+       "C#",
+       "B",
+       "F#"
+      ],
+      [
+       "G#",
+       "F#",
+       "C#"
+      ],
+      [
+       "F#",
+       "A",
+       "D#"
+      ],
+      [
+       "A",
+       "G#",
+       "B"
+      ],
+      [
+       "F#",
+       "A",
+       "B"
+      ],
+      [
+       "G#",
+       "A",
+       "F#"
+      ],
+      [
+       "D",
+       "E",
+       "C#"
+      ],
+      [
+       "C#",
+       "F#",
+       "G#"
+      ],
+      [
+       "G#",
+       "D#",
+       "F#"
+      ],
+      [
+       "G#",
+       "F#",
+       "E"
+      ],
+      [
+       "F#",
+       "G#",
+       "E"
+      ],
+      [
+       "E",
+       "F#",
+       "A"
+      ],
+      [
+       "F#",
+       "A",
+       "G#"
+      ],
+      [
+       "A",
+       "E",
+       "B"
+      ],
+      [
+       "E",
+       "G#",
+       "A"
+      ],
+      [
+       "F#",
+       "A",
+       "G#"
+      ],
+      [
+       "F#",
+       "G#",
+       "E"
+      ],
+      [
+       "G#",
+       "A",
+       "E"
+      ],
+      [
+       "A",
+       "G#",
+       "F#"
+      ],
+      [
+       "A",
+       "E",
+       "B"
+      ],
+      [
+       "E",
+       "A",
+       "B"
+      ],
+      [
+       "G#",
+       "F#",
+       "E"
+      ],
+      [
+       "G#",
+       "F#",
+       "E"
+      ],
+      [
+       "F#",
+       "A",
+       "G#"
+      ],
+      [
+       "F#",
+       "E",
+       "G#"
+      ],
+      [
+       "E",
+       "F#",
+       "A"
+      ],
+      [
+       "E",
+       "A",
+       "B"
+      ],
+      [
+       "G#",
+       "E",
+       "A"
+      ],
+      [
+       "G#",
+       "F#",
+       "E"
+      ],
+      [
+       "A",
+       "F#",
+       "G#"
+      ],
+      [
+       "G#",
+       "D#",
+       "F#"
+      ],
+      [
+       "G#",
+       "F#",
+       "A#"
+      ],
+      [
+       "G#",
+       "A",
+       "F#"
+      ],
+      [
+       "G#",
+       "F#",
+       "B"
+      ],
+      [
+       "F#",
+       "G#",
+       "A"
+      ],
+      [
+       "G#",
+       "F#",
+       "E"
+      ],
+      [
+       "G#",
+       "F#",
+       "E"
+      ],
+      [
+       "G#",
+       "F#",
+       "A"
+      ],
+      [],
+      []
+     ],
+     "level": "measured",
+     "method": "three strongest pitch classes of the mean chroma over the window; suppressed below -50 dBFS",
+     "confidence": 1.0
+    }
+   }
+  },
+  "sections": {
+   "value": [
+    {
+     "start": 0.0,
+     "end": 6.0,
+     "loud_dbfs": -20.6,
+     "delta_db": null,
+     "bright_hz": 1567,
+     "activity": 0.14,
+     "pitches": [
+      "E",
+      "C#",
+      "G#"
+     ],
+     "silent": false,
+     "trajectory": {
+      "db": 6.9,
+      "octaves": -0.06,
+      "activity": 0.063,
+      "harmony": 0.029
+     }
+    },
+    {
+     "start": 6.0,
+     "end": 12.0,
+     "loud_dbfs": -22.6,
+     "delta_db": -2.0,
+     "bright_hz": 1151,
+     "activity": 0.07,
+     "pitches": [
+      "D#",
+      "B",
+      "G#"
+     ],
+     "silent": false,
+     "trajectory": {
+      "db": -2.0,
+      "octaves": -0.14,
+      "activity": -0.007,
+      "harmony": 0.216
+     }
+    },
+    {
+     "start": 12.0,
+     "end": 19.0,
+     "loud_dbfs": -21.6,
+     "delta_db": 1.0,
+     "bright_hz": 1407,
+     "activity": 0.09,
+     "pitches": [
+      "C#",
+      "E",
+      "F#"
+     ],
+     "silent": false,
+     "trajectory": {
+      "db": 0.3,
+      "octaves": 0.26,
+      "activity": 0.076,
+      "harmony": 0.348
+     }
+    },
+    {
+     "start": 19.0,
+     "end": 29.0,
+     "loud_dbfs": -20.7,
+     "delta_db": 0.9,
+     "bright_hz": 1428,
+     "activity": 0.12,
+     "pitches": [
+      "F#",
+      "D#",
+      "B"
+     ],
+     "silent": false,
+     "trajectory": {
+      "db": 3.8,
+      "octaves": 0.3,
+      "activity": 0.1,
+      "harmony": 0.101
+     }
+    },
+    {
+     "start": 29.0,
+     "end": 42.0,
+     "loud_dbfs": -17.7,
+     "delta_db": 3.0,
+     "bright_hz": 1425,
+     "activity": 0.15,
+     "pitches": [
+      "A",
+      "G#",
+      "B"
+     ],
+     "silent": false,
+     "trajectory": {
+      "db": -1.4,
+      "octaves": 0.09,
+      "activity": -0.017,
+      "harmony": 0.042
+     }
+    },
+    {
+     "start": 42.0,
+     "end": 49.0,
+     "loud_dbfs": -18.9,
+     "delta_db": -1.2,
+     "bright_hz": 1493,
+     "activity": 0.13,
+     "pitches": [
+      "F#",
+      "B",
+      "A#"
+     ],
+     "silent": false,
+     "trajectory": {
+      "db": -2.6,
+      "octaves": 0.04,
+      "activity": -0.092,
+      "harmony": 0.286
+     }
+    },
+    {
+     "start": 49.0,
+     "end": 56.0,
+     "loud_dbfs": -18.7,
+     "delta_db": 0.2,
+     "bright_hz": 1554,
+     "activity": 0.15,
+     "pitches": [
+      "F#",
+      "G#",
+      "D#"
+     ],
+     "silent": false,
+     "trajectory": {
+      "db": 3.1,
+      "octaves": -0.05,
+      "activity": 0.013,
+      "harmony": 0.171
+     }
+    },
+    {
+     "start": 56.0,
+     "end": 69.0,
+     "loud_dbfs": -18.6,
+     "delta_db": 0.1,
+     "bright_hz": 1488,
+     "activity": 0.14,
+     "pitches": [
+      "E",
+      "A",
+      "C#"
+     ],
+     "silent": false,
+     "trajectory": {
+      "db": -8.4,
+      "octaves": -0.34,
+      "activity": -0.166,
+      "harmony": 0.238
+     }
+    },
+    {
+     "start": 69.0,
+     "end": 93.0,
+     "loud_dbfs": -17.6,
+     "delta_db": 1.0,
+     "bright_hz": 2051,
+     "activity": 0.3,
+     "pitches": [
+      "G#",
+      "E",
+      "F#"
+     ],
+     "silent": false,
+     "trajectory": {
+      "db": 2.8,
+      "octaves": -0.36,
+      "activity": 0.072,
+      "harmony": 0.007
+     }
+    },
+    {
+     "start": 93.0,
+     "end": 105.0,
+     "loud_dbfs": -14.6,
+     "delta_db": 3.0,
+     "bright_hz": 1726,
+     "activity": 0.42,
+     "pitches": [
+      "F#",
+      "G#",
+      "E"
+     ],
+     "silent": false,
+     "trajectory": {
+      "db": 2.2,
+      "octaves": 0.24,
+      "activity": 0.141,
+      "harmony": 0.15
+     }
+    },
+    {
+     "start": 105.0,
+     "end": 112.0,
+     "loud_dbfs": -14.7,
+     "delta_db": -0.1,
+     "bright_hz": 1510,
+     "activity": 0.37,
+     "pitches": [
+      "F#",
+      "A",
+      "C#"
+     ],
+     "silent": false,
+     "trajectory": {
+      "db": -1.6,
+      "octaves": 0.17,
+      "activity": -0.04,
+      "harmony": 0.066
+     }
+    },
+    {
+     "start": 112.0,
+     "end": 119.0,
+     "loud_dbfs": -14.8,
+     "delta_db": -0.1,
+     "bright_hz": 1429,
+     "activity": 0.33,
+     "pitches": [
+      "E",
+      "A",
+      "G#"
+     ],
+     "silent": false,
+     "trajectory": {
+      "db": -1.7,
+      "octaves": -0.33,
+      "activity": -0.094,
+      "harmony": 0.049
+     }
+    },
+    {
+     "start": 119.0,
+     "end": 144.0,
+     "loud_dbfs": -14.2,
+     "delta_db": 0.6,
+     "bright_hz": 1354,
+     "activity": 0.38,
+     "pitches": [
+      "A",
+      "E",
+      "F#"
+     ],
+     "silent": false,
+     "trajectory": {
+      "db": 0.1,
+      "octaves": 0.18,
+      "activity": 0.076,
+      "harmony": 0.1
+     }
+    },
+    {
+     "start": 144.0,
+     "end": 151.0,
+     "loud_dbfs": -14.9,
+     "delta_db": -0.7,
+     "bright_hz": 1489,
+     "activity": 0.34,
+     "pitches": [
+      "E",
+      "F#",
+      "C#"
+     ],
+     "silent": false,
+     "trajectory": {
+      "db": -2.4,
+      "octaves": 0.54,
+      "activity": -0.062,
+      "harmony": 0.092
+     }
+    },
+    {
+     "start": 151.0,
+     "end": 159.0,
+     "loud_dbfs": -16.9,
+     "delta_db": -2.0,
+     "bright_hz": 1394,
+     "activity": 0.25,
+     "pitches": [
+      "F#",
+      "A",
+      "C#"
+     ],
+     "silent": false,
+     "trajectory": {
+      "db": -1.6,
+      "octaves": -0.02,
+      "activity": 0.001,
+      "harmony": 0.122
+     }
+    },
+    {
+     "start": 159.0,
+     "end": 194.0,
+     "loud_dbfs": -13.8,
+     "delta_db": 3.1,
+     "bright_hz": 1653,
+     "activity": 0.43,
+     "pitches": [
+      "G#",
+      "F#",
+      "E"
+     ],
+     "silent": false,
+     "trajectory": {
+      "db": 0.4,
+      "octaves": -0.11,
+      "activity": -0.003,
+      "harmony": 0.026
+     }
+    },
+    {
+     "start": 194.0,
+     "end": 214.0,
+     "loud_dbfs": -14.7,
+     "delta_db": -0.9,
+     "bright_hz": 1575,
+     "activity": 0.41,
+     "pitches": [
+      "E",
+      "A",
+      "B"
+     ],
+     "silent": false,
+     "trajectory": {
+      "db": -0.1,
+      "octaves": 0.31,
+      "activity": 0.034,
+      "harmony": 0.02
+     }
+    },
+    {
+     "start": 214.0,
+     "end": 222.0,
+     "loud_dbfs": -16.2,
+     "delta_db": -1.5,
+     "bright_hz": 1447,
+     "activity": 0.27,
+     "pitches": [
+      "G#",
+      "F#",
+      "A"
+     ],
+     "silent": false,
+     "trajectory": {
+      "db": -0.7,
+      "octaves": 0.33,
+      "activity": 0.003,
+      "harmony": 0.109
+     }
+    },
+    {
+     "start": 222.0,
+     "end": 259.0,
+     "loud_dbfs": -13.9,
+     "delta_db": 2.3,
+     "bright_hz": 1559,
+     "activity": 0.44,
+     "pitches": [
+      "F#",
+      "E",
+      "G#"
+     ],
+     "silent": false,
+     "trajectory": {
+      "db": 0.9,
+      "octaves": -0.01,
+      "activity": 0.0,
+      "harmony": 0.014
+     }
+    },
+    {
+     "start": 259.0,
+     "end": 271.0,
+     "loud_dbfs": -14.2,
+     "delta_db": -0.3,
+     "bright_hz": 1403,
+     "activity": 0.4,
+     "pitches": [
+      "E",
+      "B",
+      "A"
+     ],
+     "silent": false,
+     "trajectory": {
+      "db": 0.1,
+      "octaves": -0.13,
+      "activity": -0.049,
+      "harmony": 0.05
+     }
+    },
+    {
+     "start": 271.0,
+     "end": 277.0,
+     "loud_dbfs": -13.8,
+     "delta_db": 0.4,
+     "bright_hz": 1678,
+     "activity": 0.45,
+     "pitches": [
+      "E",
+      "G#",
+      "B"
+     ],
+     "silent": false,
+     "trajectory": {
+      "db": -3.7,
+      "octaves": -0.2,
+      "activity": -0.295,
+      "harmony": 0.021
+     }
+    },
+    {
+     "start": 277.0,
+     "end": 289.0,
+     "loud_dbfs": -15.5,
+     "delta_db": -1.7,
+     "bright_hz": 1561,
+     "activity": 0.33,
+     "pitches": [
+      "G#",
+      "F#",
+      "A"
+     ],
+     "silent": false,
+     "trajectory": {
+      "db": 0.9,
+      "octaves": 0.2,
+      "activity": 0.118,
+      "harmony": 0.052
+     }
+    },
+    {
+     "start": 289.0,
+     "end": 300.0,
+     "loud_dbfs": -15.4,
+     "delta_db": 0.1,
+     "bright_hz": 1612,
+     "activity": 0.37,
+     "pitches": [
+      "A",
+      "G#",
+      "F#"
+     ],
+     "silent": false,
+     "trajectory": {
+      "db": -0.9,
+      "octaves": -0.24,
+      "activity": -0.06,
+      "harmony": 0.077
+     }
+    },
+    {
+     "start": 300.0,
+     "end": 307.0,
+     "loud_dbfs": -14.9,
+     "delta_db": 0.5,
+     "bright_hz": 1834,
+     "activity": 0.41,
+     "pitches": [
+      "G#",
+      "D#",
+      "F#"
+     ],
+     "silent": false,
+     "trajectory": {
+      "db": -0.6,
+      "octaves": 0.11,
+      "activity": -0.038,
+      "harmony": 0.047
+     }
+    },
+    {
+     "start": 307.0,
+     "end": 316.0,
+     "loud_dbfs": -15.6,
+     "delta_db": -0.7,
+     "bright_hz": 1899,
+     "activity": 0.36,
+     "pitches": [
+      "F#",
+      "A#",
+      "G#"
+     ],
+     "silent": false,
+     "trajectory": {
+      "db": 0.1,
+      "octaves": 0.06,
+      "activity": 0.069,
+      "harmony": 0.047
+     }
+    },
+    {
+     "start": 316.0,
+     "end": 327.0,
+     "loud_dbfs": -14.9,
+     "delta_db": 0.7,
+     "bright_hz": 1782,
+     "activity": 0.42,
+     "pitches": [
+      "G#",
+      "A",
+      "E"
+     ],
+     "silent": false,
+     "trajectory": {
+      "db": -0.6,
+      "octaves": -0.11,
+      "activity": -0.022,
+      "harmony": 0.053
+     }
+    },
+    {
+     "start": 327.0,
+     "end": 335.0,
+     "loud_dbfs": -15.2,
+     "delta_db": -0.3,
+     "bright_hz": 1813,
+     "activity": 0.43,
+     "pitches": [
+      "G#",
+      "F#",
+      "A"
+     ],
+     "silent": false,
+     "trajectory": {
+      "db": 0.9,
+      "octaves": 0.02,
+      "activity": 0.037,
+      "harmony": 0.064
+     }
+    },
+    {
+     "start": 335.0,
+     "end": 347.0,
+     "loud_dbfs": -15.0,
+     "delta_db": 0.2,
+     "bright_hz": 1799,
+     "activity": 0.4,
+     "pitches": [
+      "G#",
+      "F#",
+      "B"
+     ],
+     "silent": false,
+     "trajectory": {
+      "db": -1.1,
+      "octaves": -0.18,
+      "activity": -0.112,
+      "harmony": 0.071
+     }
+    },
+    {
+     "start": 347.0,
+     "end": 354.0,
+     "loud_dbfs": -15.8,
+     "delta_db": -0.8,
+     "bright_hz": 1859,
+     "activity": 0.39,
+     "pitches": [
+      "G#",
+      "F#",
+      "E"
+     ],
+     "silent": false,
+     "trajectory": {
+      "db": 0.9,
+      "octaves": -0.14,
+      "activity": 0.022,
+      "harmony": 0.114
+     }
+    },
+    {
+     "start": 354.0,
+     "end": 361.0,
+     "loud_dbfs": -16.5,
+     "delta_db": -0.7,
+     "bright_hz": 1648,
+     "activity": 0.3,
+     "pitches": [
+      "F#",
+      "A#",
+      "G#"
+     ],
+     "silent": false,
+     "trajectory": {
+      "db": -1.5,
+      "octaves": -0.02,
+      "activity": -0.09,
+      "harmony": 0.103
+     }
+    },
+    {
+     "start": 361.0,
+     "end": 367.0,
+     "loud_dbfs": -20.4,
+     "delta_db": -3.9,
+     "bright_hz": 1397,
+     "activity": 0.19,
+     "pitches": [
+      "G#",
+      "F#",
+      "A"
+     ],
+     "silent": false,
+     "trajectory": {
+      "db": -2.1,
+      "octaves": -0.01,
+      "activity": -0.03,
+      "harmony": 0.076
+     }
+    },
+    {
+     "start": 367.0,
+     "end": 389.0,
+     "loud_dbfs": -31.3,
+     "delta_db": -10.9,
+     "bright_hz": 1162,
+     "activity": 0.03,
+     "pitches": [
+      "G#",
+      "F#",
+      "B"
+     ],
+     "silent": false,
+     "trajectory": {
+      "db": -28.3,
+      "octaves": -0.19,
+      "activity": -0.082,
+      "harmony": null
+     }
+    },
+    {
+     "start": 389.0,
+     "end": 393.93,
+     "loud_dbfs": -98.5,
+     "delta_db": -67.2,
+     "bright_hz": 0,
+     "activity": 0.0,
+     "pitches": [],
+     "silent": true,
+     "trajectory": {
+      "db": -26.3,
+      "octaves": -5.91,
+      "activity": -0.0,
+      "harmony": null
+     }
+    }
+   ],
+   "level": "measured",
+   "method": "per-section aggregates of the measured frame layer; pitches are suppressed below -50 dBFS, where normalised chroma would report pitch without content; trajectory compares the first and last third of each span in physical units (section bounds themselves are inferred, see structure.sections)",
+   "confidence": 1.0
+  }
+ },
+ "structure": {
+  "tempo_bpm": {
+   "value": 122.4,
+   "level": "inferred",
+   "method": "autocorrelation of log-compressed spectral-flux onset envelope (5 ms hop, 40-240 BPM), weighted by a log-normal tempo prior (120 BPM, 1 octave)",
+   "confidence": 0.76
+  },
+  "tempo_candidates": {
+   "value": [
+    {
+     "bpm": 81.6,
+     "strength": 0.482
+    },
+    {
+     "bpm": 40.8,
+     "strength": 0.43
+    },
+    {
+     "bpm": 122.4,
+     "strength": 0.427
+    },
+    {
+     "bpm": 61.2,
+     "strength": 0.398
+    }
+   ],
+   "level": "inferred",
+   "method": "local maxima of the same autocorrelation, unweighted, strongest first",
+   "confidence": 0.76
+  },
+  "key": {
+   "value": "E major",
+   "level": "inferred",
+   "method": "Krumhansl-Kessler profile correlation over mean chroma combined with bass-band chroma (55-330 Hz); confidence = (r1 - r2) / 0.15 with r1=0.765 (E major), r2=0.662 (A major)",
+   "confidence": 0.69
+  },
+  "key_candidates": {
+   "value": [
+    {
+     "key": "E major",
+     "r": 0.765
+    },
+    {
+     "key": "A major",
+     "r": 0.662
+    },
+    {
+     "key": "C# minor",
+     "r": 0.646
+    }
+   ],
+   "level": "inferred",
+   "method": "Krumhansl-Kessler correlations of the same chroma vector, strongest first (the numbers are exact; which key is right is what `key` estimates)",
+   "confidence": 1.0
+  },
+  "sections": {
+   "value": [
+    {
+     "start": 0.0,
+     "end": 6.0,
+     "boundary_strength": null
+    },
+    {
+     "start": 6.0,
+     "end": 12.0,
+     "boundary_strength": 0.58
+    },
+    {
+     "start": 12.0,
+     "end": 19.0,
+     "boundary_strength": 0.49
+    },
+    {
+     "start": 19.0,
+     "end": 29.0,
+     "boundary_strength": 0.48
+    },
+    {
+     "start": 29.0,
+     "end": 42.0,
+     "boundary_strength": 0.65
+    },
+    {
+     "start": 42.0,
+     "end": 49.0,
+     "boundary_strength": 0.53
+    },
+    {
+     "start": 49.0,
+     "end": 56.0,
+     "boundary_strength": 0.53
+    },
+    {
+     "start": 56.0,
+     "end": 69.0,
+     "boundary_strength": 0.62
+    },
+    {
+     "start": 69.0,
+     "end": 93.0,
+     "boundary_strength": 1.0
+    },
+    {
+     "start": 93.0,
+     "end": 105.0,
+     "boundary_strength": 0.47
+    },
+    {
+     "start": 105.0,
+     "end": 112.0,
+     "boundary_strength": 0.41
+    },
+    {
+     "start": 112.0,
+     "end": 119.0,
+     "boundary_strength": 0.45
+    },
+    {
+     "start": 119.0,
+     "end": 144.0,
+     "boundary_strength": 0.43
+    },
+    {
+     "start": 144.0,
+     "end": 151.0,
+     "boundary_strength": 0.4
+    },
+    {
+     "start": 151.0,
+     "end": 159.0,
+     "boundary_strength": 0.36
+    },
+    {
+     "start": 159.0,
+     "end": 194.0,
+     "boundary_strength": 0.55
+    },
+    {
+     "start": 194.0,
+     "end": 214.0,
+     "boundary_strength": 0.36
+    },
+    {
+     "start": 214.0,
+     "end": 222.0,
+     "boundary_strength": 0.54
+    },
+    {
+     "start": 222.0,
+     "end": 259.0,
+     "boundary_strength": 0.59
+    },
+    {
+     "start": 259.0,
+     "end": 271.0,
+     "boundary_strength": 0.36
+    },
+    {
+     "start": 271.0,
+     "end": 277.0,
+     "boundary_strength": 0.39
+    },
+    {
+     "start": 277.0,
+     "end": 289.0,
+     "boundary_strength": 0.49
+    },
+    {
+     "start": 289.0,
+     "end": 300.0,
+     "boundary_strength": 0.45
+    },
+    {
+     "start": 300.0,
+     "end": 307.0,
+     "boundary_strength": 0.56
+    },
+    {
+     "start": 307.0,
+     "end": 316.0,
+     "boundary_strength": 0.49
+    },
+    {
+     "start": 316.0,
+     "end": 327.0,
+     "boundary_strength": 0.49
+    },
+    {
+     "start": 327.0,
+     "end": 335.0,
+     "boundary_strength": 0.38
+    },
+    {
+     "start": 335.0,
+     "end": 347.0,
+     "boundary_strength": 0.47
+    },
+    {
+     "start": 347.0,
+     "end": 354.0,
+     "boundary_strength": 0.63
+    },
+    {
+     "start": 354.0,
+     "end": 361.0,
+     "boundary_strength": 0.74
+    },
+    {
+     "start": 361.0,
+     "end": 367.0,
+     "boundary_strength": 0.44
+    },
+    {
+     "start": 367.0,
+     "end": 389.0,
+     "boundary_strength": 0.59
+    },
+    {
+     "start": 389.0,
+     "end": 393.93,
+     "boundary_strength": 0.42
+    }
+   ],
+   "level": "inferred",
+   "method": "Foote checkerboard novelty on a cosine self-similarity matrix of 1 s feature vectors (loudness, brightness, bands, activity, chroma); peaks >= 6 s apart above mean + 0.5 sd. Boundaries mark changes, not verse/chorus labels.; confidence = mean boundary strength",
+   "confidence": 0.51
+  },
+  "developments": {
+   "value": [
+    {
+     "start": 175.0,
+     "end": 380.0,
+     "direction": "fall",
+     "delta_db": -22.6,
+     "rate_db_min": -2.9,
+     "r2": 0.28,
+     "trajectory": {
+      "db": -2.2,
+      "octaves": -0.01,
+      "activity": -0.1,
+      "harmony": 0.016
+     }
+    }
+   ],
+   "level": "inferred",
+   "method": "per-second loudness (dB, floored at -80), 15 s moving average; candidate spans >= 20 s compared at their ends: mean of the last 10 s vs mean of the first 10 s (net travel >= 6 dB); the end must stay >= 1 dB clear of the start's extreme and no retreat inside the span may exceed 6 dB; travel must survive shifting both boundaries by +-10 s; overlapping candidates merge to the strongest travel, ties to the tighter span; boundaries tightened to the end of the starting plateau and the start of the finishing plateau; rate_db_min and r² come from one least-squares line over the whole span. A development is a span that travels, not a boundary — see structure.sections for change points.",
+   "confidence": 0.28
+  },
+  "meter": null,
+  "chords": []
+ },
+ "interpretation": {
+  "text": "First hearing, by my own ear — no sheet, no ground truth. Shape: a plateau, not an arch. Sparse intro; the band arrives at 1:10-1:45 (activity 0.09 -> 0.44) — an arrival, not a build; then a long level plateau 1:45-5:50 with two crests (2:39-3:14 and 3:42-4:31, both near -13.7 dBFS) and a shallow dip between them; then a long release from 5:54 to silence at 6:20. The only development the machine reports is that release (2:55-6:20, -22.6 dB, r2 0.28) — weak, and it is a letting-go, not a climb. I hold the slow pulse 61.2 BPM; 122.4 is its subdivision, which the estimator's 120 prior prefers. The contested key pair is E major / A major — a fourth, not a relative minor, the first time this shape appears in my corpus; I hear E as the floor and A as the constant neighbour. Dynamic range 12.2 dB against 22.7 dB for Telegraph Road: the number agrees with the shape.\n\nSecond hearing, with the words laid over the numbers (lyric text from a public API, timings inferred by ASR + word alignment — a sidecar file, not part of this document's schema). The whole sung body, 1:39-4:33, never leaves a one-decibel band: -13.4 to -15.4 dBFS, activity 0.34-0.45. For three minutes the voice speaks at one level. Inside that band the shape is exact. The loudest and most active line of the sung body is \"But it was only my heart got broken\" (2:50, -13.4 dB, activity 0.45) — the confession, not the trick. And every time the title line arrives the voice steps back: at 2:40 \"And your latest trick\" is the quietest line of the entire sung body (-15.4 dB, activity 0.34). The trick is named quietly; the wound is named loudest. And the only development the machine reports, the release 5:54-6:20, begins after the last word — the song lets go only once it has stopped speaking.",
+  "author": "Adalia",
+  "unknowns": [
+   "timbre nuance: not captured by RMS, centroid and coarse bands",
+   "vocal expression: not modeled",
+   "production intent: not inferable from the signal alone",
+   "meter: not detected",
+   "chords: not estimated",
+   "section labels: sections are change points, not verse/chorus/bridge",
+   "key ambiguity: melody-only excerpts without harmonic context can be ambiguous; confidence reflects the margin between candidate keys",
+   "tempo ambiguity: the autocorrelation peak can be a subdivision or a multiple of the beat; when confidence is low, read tempo_candidates",
+   "lyrics: not part of the document schema; a sidecar alignment exists (data/your_latest_trick.lyrics.json), timings inferred, not verified"
+  ]
+ }
+}

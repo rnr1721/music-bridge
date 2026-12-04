@@ -4,3 +4,6 @@ __pycache__/
 *.egg-info/
 build/
 dist/
+
+# full lyric text is third-party copyrighted; alignment sidecars stay local
+data/*.lyrics.json
