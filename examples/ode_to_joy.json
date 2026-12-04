@@ -2,7 +2,7 @@
   "schema": "music-bridge/0.2",
   "generator": {
     "tool": "music-bridge",
-    "version": "1.0.1"
+    "version": "1.1.0"
   },
   "work": {
     "title": {
@@ -216,7 +216,7 @@
     "developments": {
       "value": [],
       "level": "inferred",
-      "method": "per-second loudness (dB, floored at -80), 3 s moving average, contour simplified by Ramer-Douglas-Peucker with 3 dB vertical tolerance; runs >= 20 s travelling >= 6 dB; direction and travel measured on the smoothed contour, r² of a linear fit says how steady the motion is. A development is a span that travels, not a boundary — see structure.sections for change points.",
+      "method": "per-second loudness (dB, floored at -80), 15 s moving average; candidate spans >= 20 s compared at their ends: mean of the last 10 s vs mean of the first 10 s (net travel >= 6 dB); the end must stay >= 1 dB clear of the start's extreme and no retreat inside the span may exceed 6 dB; travel must survive shifting both boundaries by +-10 s; overlapping candidates merge to the strongest travel, ties to the tighter span; boundaries tightened to the end of the starting plateau and the start of the finishing plateau; rate_db_min and r² come from one least-squares line over the whole span. A development is a span that travels, not a boundary — see structure.sections for change points.",
       "confidence": 0.0
     },
     "meter": null,

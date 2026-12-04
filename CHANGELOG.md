@@ -1,5 +1,30 @@
 # Changelog
 
+## 1.1.0 — 2026-12-04
+
+Added
+- `structure.developments`: sustained loudness motion as its own claim type.
+  Per-second loudness, 15 s moving average, candidate spans of 20-600 s on a
+  5 s grid; a span qualifies when its last 10 s sit >= 6 dB from its first
+  10 s, the end stays >= 1 dB clear of the start's extreme, no internal
+  retreat exceeds 6 dB, and the claim survives shifting both edges by +-10 s.
+  Overlapping candidates merge into the span of strongest travel, then
+  tighten to the plateau edges. A continuous build is not a boundary:
+  change points cannot express it.
+- `summary.timeline` rows carry the section's p95-normalised trajectory and a
+  `silent` flag; silent sections make no pitch claims.
+- `validate`: sustained build, oscillating build, wobble with no net travel,
+  DR silence gate, section gate, key pair line (19 checks).
+
+Fixed
+- Key was presented as a single winner while the runner-up carried a
+  different metric. The contested pair is now printed with both r and the
+  margin; below 0.35 confidence it reads as undecided, to be read as a pair.
+- Dynamic range counted digital silence (-120 dB head/tail), reporting 41 dB
+  on a piece whose real dynamics are ~13 dB. Silence is excluded from DR.
+- Pitch claims were made in near-silence from normalised chroma above a
+  -80 dB gate (three real songs). Now gated at -50 dBFS and per section.
+
 ## 0.2.0 — 2026-12-02
 
 Added

@@ -164,6 +164,41 @@ def synth_build() -> np.ndarray:
     return (10.0 ** (db / 20.0)) * carrier
 
 
+def synth_build_oscillating() -> np.ndarray:
+    """Quiet (40 s) -> 24 dB rise (100 s) with a +-3 dB wobble -> loud (40 s).
+
+    The shape a real song has: it climbs while everything inside it moves,
+    so no single monotone stretch travels the whole way. A method that only
+    follows straight runs misses this; the window-trend method must catch it.
+    """
+    total = 180.0
+    t = np.arange(int(total * SR)) / SR
+    db = np.full_like(t, -36.0)
+    ramp = (t >= 40.0) & (t < 140.0)
+    db[ramp] = -36.0 + 24.0 * (t[ramp] - 40.0) / 100.0
+    db[t >= 140.0] = -12.0
+    db = db + 3.0 * np.sin(2 * np.pi * t / 9.0)
+    carrier = (np.sin(2 * np.pi * 220.00 * t)
+               + np.sin(2 * np.pi * 277.18 * t)
+               + np.sin(2 * np.pi * 329.63 * t)) / 3.0
+    return (10.0 ** (db / 20.0)) * carrier
+
+
+def synth_wobble() -> np.ndarray:
+    """140 s of +-8 dB oscillation around a flat mean: nothing travels.
+
+    Ground truth: zero developments. A method that finds a build here is
+    inventing form in noise, and would do the same on a real track.
+    """
+    total = 140.0
+    t = np.arange(int(total * SR)) / SR
+    db = -24.0 + 8.0 * np.sin(2 * np.pi * t / 17.0)
+    carrier = (np.sin(2 * np.pi * 220.00 * t)
+               + np.sin(2 * np.pi * 277.18 * t)
+               + np.sin(2 * np.pi * 329.63 * t)) / 3.0
+    return (10.0 ** (db / 20.0)) * carrier
+
+
 def _write_wav_rate(samples: np.ndarray, path: str, rate: int) -> None:
     with wave.open(path, "wb") as w:
         w.setnchannels(1)
@@ -305,6 +340,32 @@ def run_checks(verbose: bool = True) -> bool:
             ok = False
             detail = f"40-140 s +24 dB ramp -> no development; boundaries {bounds}"
         results.append(("sustained build", detail, ok))
+
+        # a build that climbs while it oscillates is still a build
+        p = Path(td) / "build_osc.wav"
+        _write_wav(synth_build_oscillating(), str(p))
+        odoc = analyze(str(p))
+        odev = odoc.structure["developments"].value
+        ok = (len(odev) == 1 and odev[0]["direction"] == "rise"
+              and odev[0]["delta_db"] >= 18.0
+              and abs(odev[0]["start"] - 40.0) <= 12.0
+              and abs(odev[0]["end"] - 140.0) <= 12.0)
+        results.append(("oscillating build",
+                        "40-140 s +24 dB ramp with +-3 dB wobble -> "
+                        + (f"{len(odev)} dev, {odev[0]['start']:.0f}-{odev[0]['end']:.0f} s, "
+                           f"{odev[0]['delta_db']:+.1f} dB, r2 {odev[0]['r2']:.2f}"
+                           if odev else "no development"), ok))
+
+        # wobble without net travel must not invent a development
+        p = Path(td) / "wobble.wav"
+        _write_wav(synth_wobble(), str(p))
+        wdoc = analyze(str(p))
+        wdev = wdoc.structure["developments"].value
+        ok = len(wdev) == 0
+        results.append(("wobble stays quiet",
+                        "+-8 dB oscillation, flat mean -> "
+                        + (f"{len(wdev)} dev, first {wdev[0]['start']:.0f}-{wdev[0]['end']:.0f} s "
+                           f"{wdev[0]['delta_db']:+.1f} dB" if wdev else "no development"), ok))
 
     if verbose:
         # dynamic range must describe the music, not the file's padding:

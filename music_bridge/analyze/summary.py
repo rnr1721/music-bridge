@@ -287,10 +287,15 @@ def describe_sections(sec_claim: Claim, frames: Dict, chroma: Dict) -> Claim:
 
 
 DEVELOPMENT_MIN_SPAN = 20.0      # seconds; shorter motions are not "sustained"
-DEVELOPMENT_MIN_DB = 6.0         # total travel below which a run is wobble
-DEVELOPMENT_TOLERANCE_DB = 3.0   # how far the contour may stray from a straight run
-DEVELOPMENT_SMOOTH_S = 3.0       # moving average over per-second loudness
+DEVELOPMENT_MIN_DB = 6.0         # net travel below which a span is wobble
+DEVELOPMENT_SMOOTH_S = 15.0      # moving average over per-second loudness; motions shorter than this are not "sustained"
 DEVELOPMENT_FLOOR_DBFS = -80.0   # digital silence has no loudness to travel
+DEVELOPMENT_WINDOW_S = 10.0      # seconds compared at each end of a candidate
+DEVELOPMENT_HOLD_DB = 1.0        # the end level must stay clear of the start level
+DEVELOPMENT_STEP_S = 5.0         # candidate grid, seconds
+DEVELOPMENT_SHIFT_S = 10.0       # a build must survive moving both edges by this
+DEVELOPMENT_DRAWDOWN_DB = 6.0    # a retreat inside the span may not undo the travel; bigger = two waves
+DEVELOPMENT_MAX_SPAN_S = 600.0   # no single development is longer than this
 
 
 def _per_second_db(frames: Dict, duration_s: float) -> np.ndarray:
@@ -316,81 +321,151 @@ def _moving_average(x: np.ndarray, width: int) -> np.ndarray:
     return np.convolve(padded, kernel, mode="valid")
 
 
-def _straight_runs(y: np.ndarray, tol: float) -> List[int]:
-    """Indices kept by Ramer-Douglas-Peucker with vertical tolerance `tol`.
-
-    Every dropped point lies within `tol` of the chord between two kept
-    points, so each kept pair is a straight run of the contour and the
-    tolerance is readable in the same unit as the data (dB).
-    """
-    n = len(y)
-    keep = np.zeros(n, dtype=bool)
-    keep[0] = keep[-1] = True
-    stack = [(0, n - 1)]
-    while stack:
-        lo, hi = stack.pop()
-        if hi <= lo + 1:
-            continue
-        idx = np.arange(lo + 1, hi)
-        chord = y[lo] + (y[hi] - y[lo]) * (idx - lo) / (hi - lo)
-        dist = np.abs(y[idx] - chord)
-        k = int(np.argmax(dist))
-        if dist[k] > tol:
-            j = lo + 1 + k
-            keep[j] = True
-            stack.append((lo, j))
-            stack.append((j, hi))
-    return [int(i) for i in np.flatnonzero(keep)]
+def _window_means(y: np.ndarray, w: int) -> np.ndarray:
+    """means[i] = mean of y[i:i+w]."""
+    c = np.concatenate([[0.0], np.cumsum(y)])
+    return (c[w:] - c[:-w]) / w
 
 
-def _linear_r2(y: np.ndarray) -> float:
+def _window_extreme(y: np.ndarray, w: int, fn) -> np.ndarray:
+    out = np.empty(len(y) - w + 1)
+    for i in range(len(out)):
+        out[i] = fn(y[i:i + w])
+    return out
+
+
+def _linear_fit(y: np.ndarray):
+    """Slope (per second) and r² of one least-squares line over the whole span."""
     x = np.arange(len(y), dtype=np.float64)
     a = np.stack([x, np.ones_like(x)], axis=1)
     coef, *_ = np.linalg.lstsq(a, y, rcond=None)
     pred = a @ coef
     ss_res = float(np.sum((y - pred) ** 2))
     ss_tot = float(np.sum((y - np.mean(y)) ** 2))
-    return 1.0 if ss_tot <= 1e-9 else 1.0 - ss_res / ss_tot
-
+    r2 = 1.0 if ss_tot <= 1e-9 else 1.0 - ss_res / ss_tot
+    return float(coef[0]), max(0.0, min(1.0, r2))
 
 def developments(frames: Dict, chroma: Dict, duration_s: float) -> Claim:
     """Sustained directional motion — what change points cannot say.
 
     A long build has no boundary inside it: every short window looks like
     its neighbours, so Foote novelty stays flat and `sections` returns one
-    block. Here the loudness contour itself is simplified to straight runs
-    (Ramer-Douglas-Peucker, 3 dB tolerance); a run longer than 20 s that
-    travels more than 6 dB is reported as a development with its direction,
-    travel and how steadily it moves (r² of a linear fit).
+    block. Here every candidate span is compared at its two ends: the level
+    it ends on must be >= 6 dB away from the level it started on, the last
+    seconds must stay clear of the first seconds' extreme (a rise that
+    returns is not a build), and the claim must survive shifting both
+    boundaries by +-10 s (a claim that depends on where you cut it is a
+    phase of the wobble, not a build). Boundaries are then tightened to the
+    span's lowest point in its first half and highest in its second.
     """
-    method = ("per-second loudness (dB, floored at -80), 3 s moving average, "
-              "contour simplified by Ramer-Douglas-Peucker with 3 dB vertical "
-              "tolerance; runs >= 20 s travelling >= 6 dB; direction and travel "
-              "measured on the smoothed contour, r² of a linear fit says how "
-              "steady the motion is. A development is a span that travels, "
-              "not a boundary — see structure.sections for change points.")
+    method = (
+        f"per-second loudness (dB, floored at {DEVELOPMENT_FLOOR_DBFS:.0f}), "
+        f"{DEVELOPMENT_SMOOTH_S:.0f} s moving average; candidate spans >= "
+        f"{DEVELOPMENT_MIN_SPAN:.0f} s compared at their ends: mean of the last "
+        f"{DEVELOPMENT_WINDOW_S:.0f} s vs mean of the first "
+        f"{DEVELOPMENT_WINDOW_S:.0f} s (net travel >= {DEVELOPMENT_MIN_DB:.0f} dB); "
+        f"the end must stay >= {DEVELOPMENT_HOLD_DB:.0f} dB clear of the start's "
+        f"extreme and no retreat inside the span may exceed "
+        f"{DEVELOPMENT_DRAWDOWN_DB:.0f} dB; travel must survive shifting both "
+        f"boundaries by +-{DEVELOPMENT_SHIFT_S:.0f} s; overlapping candidates merge "
+        "to the strongest travel, ties to the tighter span; boundaries tightened to "
+        "the end of the starting plateau and the start of the finishing plateau; "
+        "rate_db_min and r² come from one least-squares line over the whole span. "
+        "A development is a span that travels, not a boundary — see "
+        "structure.sections for change points.")
 
-    if duration_s < DEVELOPMENT_MIN_SPAN + 5.0:
+    if duration_s < DEVELOPMENT_MIN_SPAN + DEVELOPMENT_WINDOW_S:
         return Claim([], "inferred", method, 0.0)
 
     loud = _per_second_db(frames, duration_s)
     y = _moving_average(loud, int(round(DEVELOPMENT_SMOOTH_S)))
-    knots = _straight_runs(y, DEVELOPMENT_TOLERANCE_DB)
+    n = len(y)
+    w = max(1, int(round(DEVELOPMENT_WINDOW_S)))
+    if n < DEVELOPMENT_MIN_SPAN + w:
+        return Claim([], "inferred", method, 0.0)
+
+    means = _window_means(y, w)
+    wmax = _window_extreme(y, w, np.max)
+    wmin = _window_extreme(y, w, np.min)
+
+    def delta(s: int, e: int) -> float:
+        """Level at the end of [s, e) minus level at its start."""
+        return float(means[e - w] - means[s])
+
+    def qualifies(s: int, e: int) -> bool:
+        d = delta(s, e)
+        if abs(d) < DEVELOPMENT_MIN_DB:
+            return False
+        if e - s < w:
+            return False
+        seg = y[s:e]
+        if d > 0:
+            if wmin[e - w] < wmax[s] + DEVELOPMENT_HOLD_DB:
+                return False
+            # a rise interrupted by a deeper retreat is two waves, not one build
+            if float(np.max(np.maximum.accumulate(seg) - seg)) > DEVELOPMENT_DRAWDOWN_DB:
+                return False
+        else:
+            if wmax[e - w] > wmin[s] - DEVELOPMENT_HOLD_DB:
+                return False
+            if float(np.max(seg - np.minimum.accumulate(seg))) > DEVELOPMENT_DRAWDOWN_DB:
+                return False
+        return True
+
+    span_min = int(round(DEVELOPMENT_MIN_SPAN))
+    span_max = min(int(round(DEVELOPMENT_MAX_SPAN_S)), n)
+    step = max(1, int(round(DEVELOPMENT_STEP_S)))
+    shift = max(1, int(round(DEVELOPMENT_SHIFT_S)))
+
+    cands = []
+    for length in range(span_min, span_max + 1, step):
+        starts = np.arange(shift, n - length - shift + 1, step)
+        if starts.size == 0:
+            continue
+        for s in starts:
+            s, e = int(s), int(s) + length
+            if not qualifies(s, e):
+                continue
+            # a build must not depend on where the span is cut
+            if not all(qualifies(s + ds, e + de)
+                       for ds in (-shift, shift) for de in (-shift, shift)):
+                continue
+            cands.append((abs(delta(s, e)), length, s))
+
+    if not cands:
+        return Claim([], "inferred", method, 0.0)
+
+    cands.sort(key=lambda c: (-c[0], c[1]))
+    chosen = []
+    for _, length, s in cands:
+        e = s + length
+        if any(not (e <= cs or s >= ce) for cs, ce in chosen):
+            continue
+        chosen.append((s, e))
+    chosen.sort()
 
     rows = []
-    for a, b in zip(knots, knots[1:]):
-        span = float(b - a)
-        delta = float(y[b] - y[a])
-        if span < DEVELOPMENT_MIN_SPAN or abs(delta) < DEVELOPMENT_MIN_DB:
-            continue
+    for s, e in chosen:
+        # tighten: start where the starting plateau ends, end where the
+        # finishing plateau begins (0.5 dB of the extreme counts as plateau)
+        mid = s + (e - s) // 2
+        head, tail = y[s:mid], y[mid:e]
+        low = np.flatnonzero(head <= head.min() + 0.5)
+        high = np.flatnonzero(tail >= tail.max() - 0.5)
+        a = s + int(low[-1]) if low.size else s
+        b = mid + int(high[0]) if high.size else e
+        if b - a >= span_min and qualifies(a, b):
+            s, e = a, b
+        d = delta(s, e)
+        slope, r2 = _linear_fit(y[s:e + 1])
         rows.append({
-            "start": round(float(a), 1),
-            "end": round(float(b), 1),
-            "direction": "rise" if delta > 0 else "fall",
-            "delta_db": round(delta, 1),
-            "rate_db_min": round(delta / (span / 60.0), 2),
-            "r2": round(max(0.0, min(1.0, _linear_r2(y[a:b + 1]))), 2),
-            "trajectory": _trajectory(frames, chroma, float(a), float(b)),
+            "start": float(s),
+            "end": float(e),
+            "direction": "rise" if d > 0 else "fall",
+            "delta_db": round(d, 1),
+            "rate_db_min": round(slope * 60.0, 2),
+            "r2": round(r2, 2),
+            "trajectory": _trajectory(frames, chroma, float(s), float(e)),
         })
 
     conf = (round(float(np.mean([r["r2"] for r in rows])), 2) if rows else 0.0)

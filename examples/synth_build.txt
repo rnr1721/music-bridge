@@ -1,4 +1,4 @@
-music-bridge 1.0.1 · synth_build.wav · 3:00 · sha256 7d7f0b65e694
+music-bridge 1.1.0 · synth_build.wav · 3:00 · sha256 7d7f0b65e694
 title: quiet / +24 dB build / loud (synth)   (caller-provided, unverified)
 tempo  ~142.9 BPM   inferred, confidence 0.81; other periodicities: 46.9, 40.3, 56.1
 key    A major   inferred, confidence 0.79
@@ -19,7 +19,7 @@ sections — inferred change points (confidence 0.62), NOT verse/chorus labels; 
   9   1:32–3:00    -21.7dB  +10.8dB    281   0.56     E A C#
 
 developments — inferred sustained motion, NOT boundaries (r² = how steadily the span travels):
-   0:40–2:19   rise +23.7 dB  (+14.4 dB/min, r² 1.00)
+   0:39–2:20   rise +21.6 dB  (+14.3 dB/min, r² 1.00)
 
 timeline — 4 s per row, measured; bar = loudness relative to this track (-44..-20 dBFS)
    time  loudness            bright  low/mid/high    act  pitches

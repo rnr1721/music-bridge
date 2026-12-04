@@ -2,7 +2,7 @@
   "schema": "music-bridge/0.2",
   "generator": {
     "tool": "music-bridge",
-    "version": "1.0.1"
+    "version": "1.1.0"
   },
   "work": {
     "title": {
@@ -630,22 +630,22 @@
     "developments": {
       "value": [
         {
-          "start": 40.0,
-          "end": 139.0,
+          "start": 39.0,
+          "end": 140.0,
           "direction": "rise",
-          "delta_db": 23.7,
-          "rate_db_min": 14.36,
+          "delta_db": 21.6,
+          "rate_db_min": 14.3,
           "r2": 1.0,
           "trajectory": {
-            "db": 15.8,
-            "octaves": -0.19,
-            "activity": 0.429,
+            "db": 16.2,
+            "octaves": -0.2,
+            "activity": 0.444,
             "harmony": 0.0
           }
         }
       ],
       "level": "inferred",
-      "method": "per-second loudness (dB, floored at -80), 3 s moving average, contour simplified by Ramer-Douglas-Peucker with 3 dB vertical tolerance; runs >= 20 s travelling >= 6 dB; direction and travel measured on the smoothed contour, r² of a linear fit says how steady the motion is. A development is a span that travels, not a boundary — see structure.sections for change points.",
+      "method": "per-second loudness (dB, floored at -80), 15 s moving average; candidate spans >= 20 s compared at their ends: mean of the last 10 s vs mean of the first 10 s (net travel >= 6 dB); the end must stay >= 1 dB clear of the start's extreme and no retreat inside the span may exceed 6 dB; travel must survive shifting both boundaries by +-10 s; overlapping candidates merge to the strongest travel, ties to the tighter span; boundaries tightened to the end of the starting plateau and the start of the finishing plateau; rate_db_min and r² come from one least-squares line over the whole span. A development is a span that travels, not a boundary — see structure.sections for change points.",
       "confidence": 0.95
     },
     "meter": null,

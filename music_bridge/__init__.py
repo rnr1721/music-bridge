@@ -5,6 +5,6 @@ Every claim carries provenance: level, method, confidence.
 """
 from .model import SCHEMA, Claim, ClaimError, Document
 
-__version__ = "1.0.1"
+__version__ = "1.1.0"
 
 __all__ = ["SCHEMA", "Claim", "ClaimError", "Document", "__version__"]
